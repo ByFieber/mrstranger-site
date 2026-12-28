@@ -99,6 +99,9 @@ Bu sürüm **GitHub Pages** üzerinde yayınlanır; DNS GoDaddy’de yönetilir.
 - Özel alan adı: `mrstranger.site` (`CNAME` dosyası ve Pages ayarları)
 - HTTPS: GitHub Pages sertifikası (Let’s Encrypt) — “Enforce HTTPS” açık
 
+> 28 Aralık 2026 itibarıyla yayın doğrulandı: sertifika `approved`, `https_enforced: true`,
+> `mrstranger.site` ve `www.mrstranger.site` sertifikaya dahil. `www` adresi HTTPS’te kök alan adına yönlenir.
+
 ### GoDaddy DNS
 
 `mrstranger.site` için GoDaddy DNS kayıtları:
