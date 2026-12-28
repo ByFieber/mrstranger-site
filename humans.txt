@@ -1,0 +1,27 @@
+/* MRSTRANGER — mrstranger.site */
+
+Yazan: MrStranger
+Bağımsız güvenlik araştırmacısı
+Konum: değişken
+
+TASARIM / YAPIM
+Elle yazıldı. Framework yok, derleme adımı yok.
+HTML + CSS + vanilla JavaScript.
+Çerez yok. Analitik yok. Üçüncü taraf isteği yok.
+
+TİPOGRAFİ
+Archivo (Omnibus-Type) — SIL Open Font License 1.1
+Newsreader (Production Type) — SIL Open Font License 1.1
+IBM Plex Mono (IBM) — SIL Open Font License 1.1
+Lisans metinleri: assets/fonts/OFL-*.txt
+
+PORTRE
+Anonim bir beyefendi, 1900.
+Fortepan 75919 — Bağışçı: Péchy László. Kamu malı.
+https://commons.wikimedia.org/wiki/File:Man,_hat,_moustache,_portrait_Fortepan_75919.jpg
+Portre, arşiv estetiği için JPEG'den yüksek kontrastlı noktalama (dither) ile yeniden üretildi.
+
+İZ
+GitHub Pages üzerinde yayınlanır. Sunucu tarafı kod yok.
+
+Bir iz bıraktıysan, buradaydın. Teşekkürler.

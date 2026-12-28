@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>MrStranger — Bağımsız güvenlik araştırmacısı</title>
+  <meta name="description" content="MrStranger: izinli sızma testleri, açık kaynak istihbaratı ve savunma. Her iz bir sorudur. Çerez yok, izleyici yok.">
+  <meta name="author" content="MrStranger">
+  <meta name="robots" content="index,follow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#0b0c0a">
+  <link rel="canonical" href="https://mrstranger.site/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MrStranger">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:url" content="https://mrstranger.site/">
+  <meta property="og:title" content="MrStranger — Her iz bir sorudur.">
+  <meta property="og:description" content="Bağımsız güvenlik araştırması. İzinli sızma testleri, OSINT ve savunma. Sıfır çerez, sıfır izleyici.">
+  <meta property="og:image" content="https://mrstranger.site/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MrStranger — Her iz bir sorudur. Dosya 001.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MrStranger — Her iz bir sorudur.">
+  <meta name="twitter:description" content="Bağımsız güvenlik araştırması. İzinli sızma testleri, OSINT ve savunma.">
+  <meta name="twitter:image" content="https://mrstranger.site/assets/img/og.jpg">
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/newsreader-italic-450.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/img/portrait.webp" as="image" type="image/webp" fetchpriority="high">
+
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('ms-lang')==='en')document.documentElement.lang='en';}catch(e){}</script>
+  <script src="assets/js/notes.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "MrStranger",
+    "url": "https://mrstranger.site/",
+    "jobTitle": "Independent security researcher",
+    "description": "Independent security research: authorized penetration testing, OSINT, defense and reporting.",
+    "knowsAbout": ["Penetration testing", "OSINT", "Security research", "Defense", "Operational security"]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main" data-tr="İçeriğe geç" data-en="Skip to content">İçeriğe geç</a>
+  <div class="grain" aria-hidden="true"></div>
+  <!-- =====================================================
+       HEADER
+       ===================================================== -->
+  <header class="site-head" id="siteHead">
+    <div class="site-head__inner wrap">
+      <a class="brand" href="#top" data-tr-label="MrStranger — başa dön" data-en-label="MrStranger — back to top" aria-label="MrStranger — başa dön">
+        <img class="brand__mark" src="assets/img/mark.svg" width="32" height="32" alt="">
+        <span class="brand__text">
+          <span class="brand__name">MRSTRANGER</span>
+          <span class="brand__sub" data-tr="DOSYA 001 / 2026" data-en="FILE 001 / 2026">DOSYA 001 / 2026</span>
+        </span>
+      </a>
+
+      <nav class="nav" data-tr-label="Bölümler" data-en-label="Sections" aria-label="Bölümler">
+        <a class="nav__link" href="#kimlik" data-nav="kimlik"><span class="nav__no">01</span><span data-tr="Kimlik" data-en="Identity">Kimlik</span></a>
+        <a class="nav__link" href="#yontem" data-nav="yontem"><span class="nav__no">02</span><span data-tr="Yöntem" data-en="Method">Yöntem</span></a>
+        <a class="nav__link" href="#ayna" data-nav="ayna"><span class="nav__no">03</span><span data-tr="Ayna" data-en="Mirror">Ayna</span></a>
+        <a class="nav__link" href="#kayitlar" data-nav="kayitlar"><span class="nav__no">04</span><span data-tr="Kayıtlar" data-en="Notes">Kayıtlar</span></a>
+        <a class="nav__link" href="#sinyal" data-nav="sinyal"><span class="nav__no">05</span><span data-tr="Sinyal" data-en="Signal">Sinyal</span></a>
+      </nav>
+
+      <div class="head-actions">
+        <div class="lang" role="group" aria-label="Dil / Language">
+          <button class="lang__btn" type="button" data-lang="tr" lang="tr" aria-pressed="true" aria-label="Türkçe">TR</button>
+          <span class="lang__sep" aria-hidden="true">/</span>
+          <button class="lang__btn" type="button" data-lang="en" lang="en" aria-pressed="false" aria-label="English">EN</button>
+        </div>
+        <button class="cmd-trigger" type="button" data-open-palette aria-haspopup="dialog" aria-controls="paletteDialog">
+          <span data-tr="Komut" data-en="Command">Komut</span>
+          <kbd data-cmd-key>Ctrl K</kbd>
+        </button>
+        <button class="menu-trigger" type="button" data-open-menu aria-haspopup="dialog" aria-controls="menuDialog" aria-expanded="false">
+          <span data-tr="Menü" data-en="Menu">Menü</span>
+          <span class="menu-trigger__bars" aria-hidden="true"><i></i><i></i></span>
+        </button>
+      </div>
+    </div>
+    <div class="site-head__progress" aria-hidden="true"><i id="scrollProgress"></i></div>
+  </header>
+
+  <main id="main">
+    <!-- =====================================================
+         00 — HERO
+         ===================================================== -->
+    <section class="hero theme-dark" id="ana" aria-labelledby="heroTitle">
+      <div class="hero__wash" aria-hidden="true"></div>
+      <div class="wrap hero__inner">
+        <div class="hero__eyebrow">
+          <p class="eyebrow">
+            <span class="eyebrow__no" data-tr="DOSYA 001" data-en="FILE 001">DOSYA 001</span>
+            <span class="eyebrow__sep" aria-hidden="true">/</span>
+            <span data-tr="BAĞIMSIZ GÜVENLİK ARAŞTIRMACISI" data-en="INDEPENDENT SECURITY RESEARCHER">BAĞIMSIZ GÜVENLİK ARAŞTIRMACISI</span>
+          </p>
+          <p class="eyebrow eyebrow--end">
+            <span data-tr="KONUM: DEĞİŞKEN" data-en="LOCATION: VARIABLE">KONUM: DEĞİŞKEN</span>
+            <span class="eyebrow__sep" aria-hidden="true">/</span>
+            <span class="eyebrow__clock"><span data-clock>00:00:00</span></span>
+          </p>
+        </div>
+
+        <div class="hero__grid">
+          <div class="hero__copy">
+            <h1 class="hero__title" id="heroTitle" aria-label="MrStranger">
+              <span class="hero__line hero__line--mr" aria-hidden="true">MR</span>
+              <span class="hero__line hero__line--stranger" aria-hidden="true">STRANGER<span class="hero__dot">.</span></span>
+            </h1>
+
+            <p class="hero__tag"><em data-tr="Her iz bir sorudur." data-en="Every trace is a question.">Her iz bir sorudur.</em></p>
+
+            <p class="hero__lead" data-tr="Ağları, insanları ve aralarındaki boşlukları inceliyorum. Kırıp geçmek için değil; nerede kırıldığını göstermek için." data-en="I look at networks, people, and the gaps between them. Not to tear through them — to show where they give way.">Ağları, insanları ve aralarındaki boşlukları inceliyorum. Kırıp geçmek için değil; nerede kırıldığını göstermek için.</p>
+
+            <div class="hero__cta">
+              <a class="btn btn--solid" href="#kimlik">
+                <span data-tr="Dosyayı aç" data-en="Open the file">Dosyayı aç</span>
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/></svg>
+              </a>
+              <a class="btn btn--ghost" href="#sinyal">
+                <span data-tr="Sinyal gönder" data-en="Send a signal">Sinyal gönder</span>
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10 16V4M5 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/></svg>
+              </a>
+            </div>
+
+            <dl class="hero__meta">
+              <div>
+                <dt data-tr="KAPSAM" data-en="SCOPE">KAPSAM</dt>
+                <dd data-tr="İzinli test" data-en="Authorized testing">İzinli test</dd>
+              </div>
+              <div>
+                <dt data-tr="YÖNTEM" data-en="METHOD">YÖNTEM</dt>
+                <dd data-tr="Kanıt, gösteri değil" data-en="Proof, not theatre">Kanıt, gösteri değil</dd>
+              </div>
+              <div>
+                <dt data-tr="İZ" data-en="TRACE">İZ</dt>
+                <dd data-tr="Yalnızca merak" data-en="Curiosity only">Yalnızca merak</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="hero__file">
+    <div class="filecard" id="filecard">
+              <div class="filecard__sheet" aria-hidden="true"></div>
+              <div class="filecard__paper">
+                <div class="filecard__head">
+                  <span class="filecard__id"><span data-tr="KANIT" data-en="EXHIBIT">KANIT</span> <b>001</b></span>
+                  <span class="filecard__tag" data-tr="ARŞİV / 1900" data-en="ARCHIVE / 1900">ARŞİV / 1900</span>
+                </div>
+
+                <figure class="filecard__figure">
+                  <img class="filecard__portrait" src="assets/img/portrait.webp" width="800" height="1056" fetchpriority="high" decoding="async"
+                       alt="1900'lerden, kimliği bilinmeyen bir beyefendinin arşiv portresi. Gözleri kırmızı bir şeritle kapatılmış."
+                       data-tr-alt="1900'lerden, kimliği bilinmeyen bir beyefendinin arşiv portresi. Gözleri kırmızı bir şeritle kapatılmış."
+                       data-en-alt="An archival portrait of an unidentified gentleman from the 1900s. His eyes are covered by a redaction strip.">
+                  <span class="filecard__stamp" aria-hidden="true" data-tr="GİZLİ" data-en="SECRET">GİZLİ</span>
+
+                  <button class="filecard__eyes" id="eyeToggle" type="button" aria-expanded="false"
+                          data-tr-label="Redakte edilmiş gözleri aç" data-en-label="Reveal the redacted eyes" aria-label="Redakte edilmiş gözleri aç">
+                    <span class="lid lid--top" aria-hidden="true"><span class="lid__label" data-tr="GÖZLER / 1900" data-en="EYES / 1900">GÖZLER / 1900</span></span>
+                    <span class="lid lid--bottom" aria-hidden="true"></span>
+                  </button>
+
+                  <span class="filecard__mark filecard__mark--tl" aria-hidden="true"></span>
+                  <span class="filecard__mark filecard__mark--br" aria-hidden="true"></span>
+                </figure>
+
+                <div class="filecard__foot">
+                  <div class="filecard__caption">
+                    <span class="filecard__name" data-tr="İSİM: BİLİNMİYOR" data-en="NAME: UNKNOWN">İSİM: BİLİNMİYOR</span>
+                    <span class="filecard__source" data-tr="Anonim bir beyefendi, 1900 · Fortepan 75919" data-en="Unidentified gentleman, 1900 · Fortepan 75919">Anonim bir beyefendi, 1900 · Fortepan 75919</span>
+                  </div>
+                  <div class="barcode" aria-hidden="true">
+                    <svg viewBox="0 0 108 30" width="108" height="30" focusable="false">
+                      <g fill="currentColor">
+                        <rect x="0" y="0" width="2" height="30"/><rect x="4" y="0" width="1" height="30"/><rect x="7" y="0" width="3" height="30"/><rect x="12" y="0" width="1" height="30"/><rect x="15" y="0" width="2" height="30"/><rect x="19" y="0" width="4" height="30"/><rect x="25" y="0" width="1" height="30"/><rect x="28" y="0" width="2" height="30"/><rect x="32" y="0" width="3" height="30"/><rect x="37" y="0" width="1" height="30"/><rect x="40" y="0" width="2" height="30"/><rect x="44" y="0" width="1" height="30"/><rect x="47" y="0" width="3" height="30"/><rect x="52" y="0" width="2" height="30"/><rect x="56" y="0" width="1" height="30"/><rect x="59" y="0" width="3" height="30"/><rect x="64" y="0" width="1" height="30"/><rect x="67" y="0" width="2" height="30"/><rect x="71" y="0" width="4" height="30"/><rect x="77" y="0" width="1" height="30"/><rect x="80" y="0" width="2" height="30"/><rect x="84" y="0" width="3" height="30"/><rect x="89" y="0" width="1" height="30"/><rect x="92" y="0" width="2" height="30"/><rect x="96" y="0" width="3" height="30"/><rect x="101" y="0" width="1" height="30"/><rect x="104" y="0" width="3" height="30"/>
+                      </g>
+                    </svg>
+                    <span>75919&nbsp;001</span>
+                  </div>
+                </div>
+              </div>
+              <p class="filecard__hint">
+                <span class="filecard__hint-mark" aria-hidden="true"></span>
+                <span data-tr="Gözleri açmak için üzerine gel — ya da dokun." data-en="Hover to open the eyes — or tap.">Gözleri açmak için üzerine gel — ya da dokun.</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <a class="hero__scroll" href="#kimlik">
+          <span class="hero__scroll-line" aria-hidden="true"></span>
+          <span data-tr="Dosyayı oku" data-en="Read the file">Dosyayı oku</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ticker -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track">
+        <span class="ticker__group" data-tr-html="SIZMA TESTİ<i class=&quot;ticker__sep&quot;></i>OSINT<i class=&quot;ticker__sep&quot;></i>KIRMIZI TAKIM<i class=&quot;ticker__sep&quot;></i>SAVUNMA<i class=&quot;ticker__sep&quot;></i>ARAÇ GELİŞTİRME<i class=&quot;ticker__sep&quot;></i>OPSEC<i class=&quot;ticker__sep&quot;></i>RAPORLAMA<i class=&quot;ticker__sep&quot;></i>" data-en-html="PENETRATION TESTING<i class=&quot;ticker__sep&quot;></i>OSINT<i class=&quot;ticker__sep&quot;></i>RED TEAM<i class=&quot;ticker__sep&quot;></i>DEFENSE<i class=&quot;ticker__sep&quot;></i>TOOLING<i class=&quot;ticker__sep&quot;></i>OPSEC<i class=&quot;ticker__sep&quot;></i>REPORTING<i class=&quot;ticker__sep&quot;></i>">SIZMA TESTİ<i class="ticker__sep"></i>OSINT<i class="ticker__sep"></i>KIRMIZI TAKIM<i class="ticker__sep"></i>SAVUNMA<i class="ticker__sep"></i>ARAÇ GELİŞTİRME<i class="ticker__sep"></i>OPSEC<i class="ticker__sep"></i>RAPORLAMA<i class="ticker__sep"></i></span>
+        <span class="ticker__group" data-tr-html="SIZMA TESTİ<i class=&quot;ticker__sep&quot;></i>OSINT<i class=&quot;ticker__sep&quot;></i>KIRMIZI TAKIM<i class=&quot;ticker__sep&quot;></i>SAVUNMA<i class=&quot;ticker__sep&quot;></i>ARAÇ GELİŞTİRME<i class=&quot;ticker__sep&quot;></i>OPSEC<i class=&quot;ticker__sep&quot;></i>RAPORLAMA<i class=&quot;ticker__sep&quot;></i>" data-en-html="PENETRATION TESTING<i class=&quot;ticker__sep&quot;></i>OSINT<i class=&quot;ticker__sep&quot;></i>RED TEAM<i class=&quot;ticker__sep&quot;></i>DEFENSE<i class=&quot;ticker__sep&quot;></i>TOOLING<i class=&quot;ticker__sep&quot;></i>OPSEC<i class=&quot;ticker__sep&quot;></i>REPORTING<i class=&quot;ticker__sep&quot;></i>">SIZMA TESTİ<i class="ticker__sep"></i>OSINT<i class="ticker__sep"></i>KIRMIZI TAKIM<i class="ticker__sep"></i>SAVUNMA<i class="ticker__sep"></i>ARAÇ GELİŞTİRME<i class="ticker__sep"></i>OPSEC<i class="ticker__sep"></i>RAPORLAMA<i class="ticker__sep"></i></span>
+      </div>
+    </div>
+
+    <!-- =====================================================
+         01 — KİMLİK
+         ===================================================== -->
+    <section class="section section--dark identity" id="kimlik" aria-labelledby="kimlik-title">
+      <div class="wrap">
+        <header class="chapter" data-reveal>
+          <div class="chapter__left">
+            <span class="chapter__no">01</span>
+            <span class="chapter__name" data-tr="KİMLİK" data-en="IDENTITY">KİMLİK</span>
+          </div>
+          <span class="chapter__note" data-tr="DOSYA NOTU — 001" data-en="FILE NOTE — 001">DOSYA NOTU — 001</span>
+        </header>
+
+        <div class="identity__intro">
+          <h2 class="display identity__title" id="kimlik-title" data-reveal>
+            <span class="display__line" data-tr="Görünmemeyi seçmedim." data-en="I didn’t choose to be unseen.">Görünmemeyi seçmedim.</span>
+            <em class="display__line display__line--serif" data-tr="Sadece gürültüye ihtiyacım yok." data-en="I just have no use for noise.">Sadece gürültüye ihtiyacım yok.</em>
+          </h2>
+        </div>
+
+        <div class="identity__body">
+          <div class="identity__copy" data-reveal>
+            <p data-tr="Ben MrStranger. Sistemlerin nasıl kırıldığını değil, neden kırıldığını anlatmakla ilgileniyorum. İzinli sızma testleri yapar, açık kaynaklarda kalan izleri okur, savunmanın nerede başlaması gerektiğini gösteririm." data-en="I’m MrStranger. I’m less interested in how systems break than in why. I run authorized penetration tests, read the traces left in open sources, and show where defense needs to begin.">Ben MrStranger. Sistemlerin nasıl kırıldığını değil, neden kırıldığını anlatmakla ilgileniyorum. İzinli sızma testleri yapar, açık kaynaklarda kalan izleri okur, savunmanın nerede başlaması gerektiğini gösteririm.</p>
+            <p data-tr-html="Bir açığı bulmak bazen birkaç saat sürer. Onu doğru anlatmak bazen birkaç gün. En uzun süren kısım ise genelde <button class=&quot;redact&quot; type=&quot;button&quot; aria-expanded=&quot;false&quot; data-redact><span class=&quot;redact__bar&quot; aria-hidden=&quot;true&quot;>REDACTED</span><span class=&quot;redact__text&quot; data-tr=&quot;kendi yanılgını fark etmek&quot; data-en=&quot;noticing your own assumption&quot;>kendi yanılgını fark etmek</span></button> oluyor." data-en-html="Finding a flaw can take a few hours. Explaining it properly can take days. The longest part is usually <button class=&quot;redact&quot; type=&quot;button&quot; aria-expanded=&quot;false&quot; data-redact><span class=&quot;redact__bar&quot; aria-hidden=&quot;true&quot;>REDACTED</span><span class=&quot;redact__text&quot; data-tr=&quot;kendi yanılgını fark etmek&quot; data-en=&quot;noticing your own assumption&quot;>noticing your own assumption</span></button>.">Bir açığı bulmak bazen birkaç saat sürer. Onu doğru anlatmak bazen birkaç gün. En uzun süren kısım ise genelde <button class="redact" type="button" aria-expanded="false" data-redact><span class="redact__bar" aria-hidden="true">REDACTED</span><span class="redact__text" data-tr="kendi yanılgını fark etmek" data-en="noticing your own assumption">kendi yanılgını fark etmek</span></button> oluyor.</p>
+            <p data-tr="Bu yüzden ne acele ederim ne de süslerim. İşin doğrusu genelde sandığından daha sade, bazen de daha rahatsız edicidir." data-en="So I don’t rush, and I don’t embellish. The truth of the work is usually plainer than expected — and sometimes more uncomfortable.">Bu yüzden ne acele ederim ne de süslerim. İşin doğrusu genelde sandığından daha sade, bazen de daha rahatsız edicidir.</p>
+          </div>
+
+          <div class="identity__aside" role="group" aria-label="Dosya kenar notları" data-tr-label="Dosya kenar notları" data-en-label="File marginalia" data-reveal>
+            <div class="aside-card">
+              <h3 class="micro" data-tr="YAPMADIKLARIM" data-en="WHAT I DON’T DO">YAPMADIKLARIM</h3>
+              <ul class="dont-list">
+                <li data-tr="İzinsiz erişim." data-en="Access without permission.">İzinsiz erişim.</li>
+                <li data-tr="Veri satmak." data-en="Selling data.">Veri satmak.</li>
+                <li data-tr="Korku pazarlamak." data-en="Selling fear.">Korku pazarlamak.</li>
+                <li data-tr-html="Ve <button class=&quot;redact redact--aside&quot; type=&quot;button&quot; aria-expanded=&quot;false&quot; data-redact><span class=&quot;redact__bar&quot; aria-hidden=&quot;true&quot;>REDACTED</span><span class=&quot;redact__text&quot; data-tr=&quot;'gizli' diye etiketlenmiş sahte kanıtlar&quot; data-en=&quot;'classified' evidence that was never real&quot;>'gizli' diye etiketlenmiş sahte kanıtlar</span></button>." data-en-html="And <button class=&quot;redact redact--aside&quot; type=&quot;button&quot; aria-expanded=&quot;false&quot; data-redact><span class=&quot;redact__bar&quot; aria-hidden=&quot;true&quot;>REDACTED</span><span class=&quot;redact__text&quot; data-tr=&quot;'gizli' diye etiketlenmiş sahte kanıtlar&quot; data-en=&quot;'classified' evidence that was never real&quot;>'gizli' diye etiketlenmiş sahte kanıtlar</span></button>.">Ve <button class="redact redact--aside" type="button" aria-expanded="false" data-redact><span class="redact__bar" aria-hidden="true">REDACTED</span><span class="redact__text" data-tr="'gizli' diye etiketlenmiş sahte kanıtlar" data-en="'classified' evidence that was never real">'gizli' diye etiketlenmiş sahte kanıtlar</span></button>.</li>
+              </ul>
+            </div>
+            <div class="margin-note">
+              <span class="margin-note__label micro" data-tr="KENAR NOTU" data-en="MARGINALIA">KENAR NOTU</span>
+              <p data-tr-html="<button class=&quot;redact redact--quote&quot; type=&quot;button&quot; aria-expanded=&quot;false&quot; data-redact><span class=&quot;redact__bar&quot; aria-hidden=&quot;true&quot;>REDACTED</span><span class=&quot;redact__text&quot; data-tr=&quot;Sessizlik de bir imzadır.&quot; data-en=&quot;Silence is a signature, too.&quot;>Sessizlik de bir imzadır.</span></button>" data-en-html="<button class=&quot;redact redact--quote&quot; type=&quot;button&quot; aria-expanded=&quot;false&quot; data-redact><span class=&quot;redact__bar&quot; aria-hidden=&quot;true&quot;>REDACTED</span><span class=&quot;redact__text&quot; data-tr=&quot;Sessizlik de bir imzadır.&quot; data-en=&quot;Silence is a signature, too.&quot;>Sessizlik de bir imzadır.</span></button>"><button class="redact redact--quote" type="button" aria-expanded="false" data-redact><span class="redact__bar" aria-hidden="true">REDACTED</span><span class="redact__text" data-tr="Sessizlik de bir imzadır." data-en="Silence is a signature, too.">Sessizlik de bir imzadır.</span></button></p>
+            </div>
+          </div>
+        </div>
+
+        <ol class="principles">
+          <li class="principle" data-reveal>
+            <span class="principle__no">01</span>
+            <h3 class="principle__title" data-tr="İzin önce gelir." data-en="Consent comes first.">İzin önce gelir.</h3>
+            <p data-tr="Kapsam yazılı değilse klavye kapalıdır." data-en="If the scope isn’t in writing, the keyboard stays shut.">Kapsam yazılı değilse klavye kapalıdır.</p>
+          </li>
+          <li class="principle" data-reveal>
+            <span class="principle__no">02</span>
+            <h3 class="principle__title" data-tr="Kanıt abartılmaz." data-en="Proof isn’t inflated.">Kanıt abartılmaz.</h3>
+            <p data-tr="Sıradan bir hata, süslü bir cümleyle kritik olmaz." data-en="A routine bug doesn’t become critical because the sentence is dramatic.">Sıradan bir hata, süslü bir cümleyle kritik olmaz.</p>
+          </li>
+          <li class="principle" data-reveal>
+            <span class="principle__no">03</span>
+            <h3 class="principle__title" data-tr="Rapor düzeltmek içindir." data-en="A report is for fixing things.">Rapor düzeltmek içindir.</h3>
+            <p data-tr="Gösteriş için değil; kapatmak için yazılır." data-en="Not for applause. To close the gap.">Gösteriş için değil; kapatmak için yazılır.</p>
+          </li>
+        </ol>
+
+        <div class="redaction-meter" data-reveal>
+          <span class="redaction-meter__line" aria-hidden="true"></span>
+          <span class="redaction-meter__label" aria-live="polite">
+            <span data-tr="REDAKSİYON" data-en="REDACTIONS">REDAKSİYON</span>
+            <span class="redaction-meter__count"><span id="redactCount">0</span> / <span id="redactTotal">3</span></span>
+            <span class="redaction-meter__done" id="redactDone" hidden data-tr="— DOSYA TAMAM" data-en="— FILE COMPLETE">— DOSYA TAMAM</span>
+          </span>
+          <span class="redaction-meter__hint" data-tr="Merak iyidir." data-en="Curiosity is a virtue.">Merak iyidir.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         02 — YÖNTEM
+         ===================================================== -->
+    <section class="section section--dark method" id="yontem" aria-labelledby="yontem-title">
+      <div class="wrap">
+        <header class="chapter" data-reveal>
+          <div class="chapter__left">
+            <span class="chapter__no">02</span>
+            <span class="chapter__name" data-tr="YÖNTEM" data-en="METHOD">YÖNTEM</span>
+          </div>
+          <span class="chapter__note" data-tr="DÖRT ADIM, TEK AMAÇ" data-en="FOUR STEPS, ONE AIM">DÖRT ADIM, TEK AMAÇ</span>
+        </header>
+
+        <div class="method__head">
+          <h2 class="display method__title" id="yontem-title" data-reveal>
+            <span class="display__line" data-tr="Önce dinlerim." data-en="First, I listen.">Önce dinlerim.</span>
+            <em class="display__line display__line--serif" data-tr="Sonra sorarım." data-en="Then I ask.">Sonra sorarım.</em>
+            <span class="display__line" data-tr="En son dokunurum." data-en="Last, I touch.">En son dokunurum.</span>
+          </h2>
+          <p class="method__intro" data-reveal data-tr="Dört adım. Tek amaç: sistemin nerede yanıldığını görünür kılmak. Gösterişli bir giriş değil, kapanmış bir kapı bırakmak." data-en="Four steps. One aim: make the system’s mistake visible. Not a dramatic entrance — a door left properly closed.">Dört adım. Tek amaç: sistemin nerede yanıldığını görünür kılmak. Gösterişli bir giriş değil, kapanmış bir kapı bırakmak.</p>
+        </div>
+
+        <div class="method__list" data-accordion>
+          <article class="method__item is-open">
+            <h3 class="method__h">
+              <button class="method__trigger" type="button" id="method-btn-01" aria-expanded="true" aria-controls="method-panel-01">
+                <span class="method__no">01</span>
+                <span class="method__name" data-tr="Keşif" data-en="Recon">Keşif</span>
+                <span class="method__tag">RECON</span>
+                <span class="method__plus" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="method__panel" id="method-panel-01" role="region" aria-labelledby="method-btn-01">
+              <div class="method__panel-inner">
+                <p data-tr="Dışarıdan görüneni haritalandırmak. Alan adları, servisler, sızmış parçalar ve unutulmuş dosyalar. Görünür yüzeyi çıkarmadan derine inmem." data-en="Map what’s visible from the outside. Domain names, services, leaked fragments, forgotten files. I don’t go deeper until the visible surface is clear.">Dışarıdan görüneni haritalandırmak. Alan adları, servisler, sızmış parçalar ve unutulmuş dosyalar. Görünür yüzeyi çıkarmadan derine inmem.</p>
+                <ul class="chips" aria-label="Kapsam" data-tr-label="Kapsam" data-en-label="Scope">
+                  <li data-tr="Varlık envanteri" data-en="Asset inventory">Varlık envanteri</li>
+                  <li data-tr="Saldırı yüzeyi" data-en="Attack surface">Saldırı yüzeyi</li>
+                  <li>OSINT</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <article class="method__item">
+            <h3 class="method__h">
+              <button class="method__trigger" type="button" id="method-btn-02" aria-expanded="false" aria-controls="method-panel-02">
+                <span class="method__no">02</span>
+                <span class="method__name" data-tr="Deneme" data-en="Offense">Deneme</span>
+                <span class="method__tag">OFFENSE</span>
+                <span class="method__plus" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="method__panel" id="method-panel-02" role="region" aria-labelledby="method-btn-02" inert>
+              <div class="method__panel-inner">
+                <p data-tr="Yazılı kapsam içinde kontrollü sızma. Süs değil, kanıt: yeniden üretilebilir adımlar, net etki. Kapsam dışına çıkmam." data-en="Controlled intrusion inside a written scope. Not decoration — proof: reproducible steps and clear impact. I don’t step outside scope.">Yazılı kapsam içinde kontrollü sızma. Süs değil, kanıt: yeniden üretilebilir adımlar, net etki. Kapsam dışına çıkmam.</p>
+                <ul class="chips" aria-label="Kapsam" data-tr-label="Kapsam" data-en-label="Scope">
+                  <li>WEB &amp; API</li>
+                  <li data-tr="İç ağ" data-en="Internal network">İç ağ</li>
+                  <li data-tr="Kırmızı takım" data-en="Red team">Kırmızı takım</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <article class="method__item">
+            <h3 class="method__h">
+              <button class="method__trigger" type="button" id="method-btn-03" aria-expanded="false" aria-controls="method-panel-03">
+                <span class="method__no">03</span>
+                <span class="method__name" data-tr="Savunma" data-en="Defense">Savunma</span>
+                <span class="method__tag">DEFENSE</span>
+                <span class="method__plus" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="method__panel" id="method-panel-03" role="region" aria-labelledby="method-btn-03" inert>
+              <div class="method__panel-inner">
+                <p data-tr="Bulgunun değeri kapatıldığında başlar. Önceliklendirme, sertleştirme, izleme ve yeniden test. Aynı kapının ikinci kez açılmaması için." data-en="A finding’s value starts when it gets closed. Prioritisation, hardening, monitoring and retesting — so the same door doesn’t open twice.">Bulgunun değeri kapatıldığında başlar. Önceliklendirme, sertleştirme, izleme ve yeniden test. Aynı kapının ikinci kez açılmaması için.</p>
+                <ul class="chips" aria-label="Kapsam" data-tr-label="Kapsam" data-en-label="Scope">
+                  <li data-tr="Sertleştirme" data-en="Hardening">Sertleştirme</li>
+                  <li data-tr="İzleme" data-en="Monitoring">İzleme</li>
+                  <li data-tr="Yeniden test" data-en="Retesting">Yeniden test</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <article class="method__item">
+            <h3 class="method__h">
+              <button class="method__trigger" type="button" id="method-btn-04" aria-expanded="false" aria-controls="method-panel-04">
+                <span class="method__no">04</span>
+                <span class="method__name" data-tr="Anlatı" data-en="Report">Anlatı</span>
+                <span class="method__tag">REPORT</span>
+                <span class="method__plus" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="method__panel" id="method-panel-04" role="region" aria-labelledby="method-btn-04" inert>
+              <div class="method__panel-inner">
+                <p data-tr="Kod bilmeyen yöneticinin de okuyabildiği, teknik ekibin de güvendiği raporlar. Önce ne, neden ve ne kadar acil; sonra nasıl." data-en="Reports a non-technical manager can follow and a technical team can trust. What, why and how urgent first; how second.">Kod bilmeyen yöneticinin de okuyabildiği, teknik ekibin de güvendiği raporlar. Önce ne, neden ve ne kadar acil; sonra nasıl.</p>
+                <ul class="chips" aria-label="Kapsam" data-tr-label="Kapsam" data-en-label="Scope">
+                  <li data-tr="Yönetici özeti" data-en="Executive summary">Yönetici özeti</li>
+                  <li data-tr="Teknik ek" data-en="Technical appendix">Teknik ek</li>
+                  <li data-tr="Düzeltme planı" data-en="Remediation plan">Düzeltme planı</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <p class="method__foot" data-reveal>
+          <span class="method__foot-mark" aria-hidden="true"></span>
+          <span data-tr="Her iş bir kapsam ve izinle başlar. Kapsam dışına çıkmam." data-en="Every engagement starts with scope and consent. I don’t step outside it.">Her iş bir kapsam ve izinle başlar. Kapsam dışına çıkmam.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         03 — AYNA (paper)
+         ===================================================== -->
+    <section class="section section--paper mirror" id="ayna" aria-labelledby="ayna-title">
+      <div class="wrap">
+        <header class="chapter" data-reveal>
+          <div class="chapter__left">
+            <span class="chapter__no">03</span>
+            <span class="chapter__name" data-tr="AYNA" data-en="MIRROR">AYNA</span>
+          </div>
+          <span class="chapter__note" data-tr="SENİN İZİN — CANLI OKUMA" data-en="YOUR TRACE — LIVE READOUT">SENİN İZİN — CANLI OKUMA</span>
+        </header>
+
+        <div class="mirror__head">
+          <h2 class="display mirror__title" id="ayna-title" data-reveal>
+            <span class="display__line" data-tr="Ağ seni" data-en="The network sees you">Ağ seni</span>
+            <em class="display__line display__line--serif" data-tr="böyle görüyor." data-en="like this.">böyle görüyor.</em>
+          </h2>
+          <p class="mirror__intro" data-reveal data-tr="Aşağıdaki satırlar, tarayıcının bu sayfaya söyledikleri. Hiçbiri hiçbir yere gitmiyor; hepsi şu an, bu cihazda okunuyor." data-en="The lines below are what your browser tells this page. None of it goes anywhere; it is read right now, on this device.">Aşağıdaki satırlar, tarayıcının bu sayfaya söyledikleri. Hiçbiri hiçbir yere gitmiyor; hepsi şu an, bu cihazda okunuyor.</p>
+        </div>
+
+        <div class="mirror__grid">
+          <div class="mirror__data" data-reveal>
+            <div class="ledger__head">
+              <span class="ledger__live"><i aria-hidden="true"></i><span data-tr="CANLI OKUMA" data-en="LIVE READOUT">CANLI OKUMA</span></span>
+              <span class="ledger__stamp">SESSION / <span data-trace-hash>0000-0000</span></span>
+            </div>
+            <dl class="ledger" id="ledger" aria-live="off">
+              <noscript><p data-tr="Bu okuma için JavaScript gerekli." data-en="JavaScript is needed for this readout.">Bu okuma için JavaScript gerekli.</p></noscript>
+            </dl>
+            <p class="ledger__note" data-tr="Bunların bir kısmını tarayıcı ayarlarından azaltabilirsin; bir kısmını azaltamazsın. İkisini de bilmek, hangisiyle uğraşacağını seçmeni sağlar." data-en="Some of this you can reduce in your browser settings; some you can’t. Knowing both lets you choose what to fight.">Bunların bir kısmını tarayıcı ayarlarından azaltabilirsin; bir kısmını azaltamazsın. İkisini de bilmek, hangisiyle uğraşacağını seçmeni sağlar.</p>
+            <p class="ledger__note ledger__note--dim" data-tr="—: tarayıcı bu değeri paylaşmıyor." data-en="—: your browser doesn’t share this value.">—: tarayıcı bu değeri paylaşmıyor.</p>
+          </div>
+
+          <div class="trace" role="group" aria-labelledby="trace-title">
+            <div class="trace__frame" data-reveal>
+              <canvas id="traceCanvas" width="900" height="900" role="img"
+                      aria-label="Tarayıcı verilerinden üretilmiş soyut bir iz haritası: mürekkep rengi konturlar ve kırmızı vurgu çizgileri."
+                      data-tr-aria="Tarayıcı verilerinden üretilmiş soyut bir iz haritası: mürekkep rengi konturlar ve kırmızı vurgu çizgileri."
+                      data-en-aria="An abstract trace map generated from browser data: ink contours with red index lines."></canvas>
+              <span class="trace__tick trace__tick--tl" aria-hidden="true"></span>
+              <span class="trace__tick trace__tick--tr" aria-hidden="true"></span>
+              <span class="trace__tick trace__tick--bl" aria-hidden="true"></span>
+              <span class="trace__tick trace__tick--br" aria-hidden="true"></span>
+              <span class="trace__scan" aria-hidden="true"></span>
+              <span class="trace__label" aria-hidden="true">MS / TRACE 001</span>
+            </div>
+            <div class="trace__caption">
+              <div class="trace__caption-top">
+                <h3 class="trace__title" id="trace-title" data-tr="SENİN İZİN" data-en="YOUR TRACE">SENİN İZİN</h3>
+                <span class="trace__id"><span data-tr="İZ KİMLİĞİ" data-en="TRACE ID">İZ KİMLİĞİ</span> <b data-trace-hash>0000-0000</b></span>
+              </div>
+              <p data-tr="Yukarıdaki verilerden, bu oturum için üretildi. Bir kimlik doğrulama değil; sadece bu ana ait bir desen. Kalıcı değil — yenile, gitsin." data-en="Generated for this session from the data above. Not an identity check — just a pattern that belongs to this moment. Not stored; refresh and it’s gone.">Yukarıdaki verilerden, bu oturum için üretildi. Bir kimlik doğrulama değil; sadece bu ana ait bir desen. Kalıcı değil — yenile, gitsin.</p>
+              <button class="text-btn" id="traceRefresh" type="button">
+                <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" focusable="false"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3v4h-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg>
+                <span data-tr="İzi yenile" data-en="Refresh trace">İzi yenile</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mirror__tips">
+          <div class="mirror__tips-head" data-reveal>
+            <h3 class="micro" data-tr="DAHA AZ İZ BIRAKMAK İÇİN" data-en="TO LEAVE LESS BEHIND">DAHA AZ İZ BIRAKMAK İÇİN</h3>
+            <p data-tr="Hiçbir tarayıcı görünmezlik sözü vermez. Ama ne kadarını gösterdiğini bilmek iyi bir başlangıç." data-en="No browser promises invisibility. Knowing how much you show is a good start.">Hiçbir tarayıcı görünmezlik sözü vermez. Ama ne kadarını gösterdiğini bilmek iyi bir başlangıç.</p>
+          </div>
+          <ol class="tips">
+            <li data-reveal>
+              <span class="tips__no">01</span>
+              <h4 data-tr="İzleyicileri engelle." data-en="Block trackers.">İzleyicileri engelle.</h4>
+              <p data-tr="Reklam ve izleyici engelleyici, her sayfanın seni etiketlemesini zorlaştırır." data-en="An ad and tracker blocker makes it harder for every page to tag you.">Reklam ve izleyici engelleyici, her sayfanın seni etiketlemesini zorlaştırır.</p>
+            </li>
+            <li data-reveal>
+              <span class="tips__no">02</span>
+              <h4 data-tr="Profilleri ayır." data-en="Separate your profiles.">Profilleri ayır.</h4>
+              <p data-tr="Günlük hayatınla hassas işlerini aynı tarayıcıda tutma." data-en="Keep daily life and sensitive work out of the same browser.">Günlük hayatınla hassas işlerini aynı tarayıcıda tutma.</p>
+            </li>
+            <li data-reveal>
+              <span class="tips__no">03</span>
+              <h4 data-tr="Tıklamadan önce oku." data-en="Read before you click.">Tıklamadan önce oku.</h4>
+              <p data-tr="Bağlantının gerçekten nereye gittiğine bak. Acelesi olan hiçbir iyi teklif yoktur." data-en="Check where a link actually goes. No good offer is ever in a hurry.">Bağlantının gerçekten nereye gittiğine bak. Acelesi olan hiçbir iyi teklif yoktur.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         04 — KAYITLAR
+         ===================================================== -->
+    <section class="section section--dark notes" id="kayitlar" aria-labelledby="kayitlar-title">
+      <div class="wrap">
+        <header class="chapter" data-reveal>
+          <div class="chapter__left">
+            <span class="chapter__no">04</span>
+            <span class="chapter__name" data-tr="KAYITLAR" data-en="NOTES">KAYITLAR</span>
+          </div>
+          <span class="chapter__note" data-tr="SAHA NOTLARI — DÖRT OKUMA" data-en="FIELD NOTES — FOUR READS">SAHA NOTLARI — DÖRT OKUMA</span>
+        </header>
+
+        <div class="notes__head">
+          <h2 class="display notes__title" id="kayitlar-title" data-reveal>
+            <span class="display__line" data-tr="Gürültüden" data-en="Notes left over">Gürültüden</span>
+            <em class="display__line display__line--serif" data-tr="kalan notlar." data-en="from the noise.">kalan notlar.</em>
+          </h2>
+          <p class="notes__intro" data-reveal data-tr="Düşünceler, yöntemler, sinir bozucu ayrıntılar. Kısa okumalar; uzun vadeli takıntılar." data-en="Thoughts, methods, irritating details. Short reads; long obsessions.">Düşünceler, yöntemler, sinir bozucu ayrıntılar. Kısa okumalar; uzun vadeli takıntılar.</p>
+        </div>
+
+        <div class="notes__list">
+          <button class="note" type="button" data-note="iz" data-reveal>
+            <span class="note__meta">
+              <span class="note__no">01</span>
+              <span class="note__cat" data-tr="OPSEC" data-en="OPSEC">OPSEC</span>
+              <span class="note__date">12.12.2026</span>
+            </span>
+            <span class="note__main">
+              <span class="note__title" data-tr="İz bırakmayanların izi" data-en="The trace of those who leave none">İz bırakmayanların izi</span>
+              <span class="note__dek" data-tr="Anonimlik bir kapüşon değil, bir disiplindir." data-en="Anonymity isn’t a hood. It’s a discipline.">Anonimlik bir kapüşon değil, bir disiplindir.</span>
+            </span>
+            <span class="note__side">
+              <span class="note__read" data-tr="6 dk" data-en="6 min">6 dk</span>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 18L18 6M9 6h9v9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+            </span>
+          </button>
+
+          <button class="note" type="button" data-note="sifirinci-gun" data-reveal>
+            <span class="note__meta">
+              <span class="note__no">02</span>
+              <span class="note__cat" data-tr="HAZIRLIK" data-en="PREP">HAZIRLIK</span>
+              <span class="note__date">28.11.2026</span>
+            </span>
+            <span class="note__main">
+              <span class="note__title" data-tr="Sıfırıncı gün" data-en="Day zero">Sıfırıncı gün</span>
+              <span class="note__dek" data-tr="Kriz başlamadan önce yapılanlar, kriz anında yaptıklarını belirler." data-en="What you do before an incident decides what you do during it.">Kriz başlamadan önce yapılanlar, kriz anında yaptıklarını belirler.</span>
+            </span>
+            <span class="note__side">
+              <span class="note__read" data-tr="5 dk" data-en="5 min">5 dk</span>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 18L18 6M9 6h9v9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+            </span>
+          </button>
+
+          <button class="note" type="button" data-note="arama" data-reveal>
+            <span class="note__meta">
+              <span class="note__no">03</span>
+              <span class="note__cat">OSINT</span>
+              <span class="note__date">09.11.2026</span>
+            </span>
+            <span class="note__main">
+              <span class="note__title" data-tr="Arama değil, sormak" data-en="Not searching. Asking.">Arama değil, sormak</span>
+              <span class="note__dek" data-tr="İyi bir iz sürücüsü, bulduğu ilk cevaba âşık olmaz." data-en="A good investigator doesn’t fall in love with the first answer.">İyi bir iz sürücüsü, bulduğu ilk cevaba âşık olmaz.</span>
+            </span>
+            <span class="note__side">
+              <span class="note__read" data-tr="7 dk" data-en="7 min">7 dk</span>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 18L18 6M9 6h9v9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+            </span>
+          </button>
+
+          <button class="note" type="button" data-note="rapor" data-reveal>
+            <span class="note__meta">
+              <span class="note__no">04</span>
+              <span class="note__cat" data-tr="RAPOR" data-en="REPORT">RAPOR</span>
+              <span class="note__date">21.10.2026</span>
+            </span>
+            <span class="note__main">
+              <span class="note__title" data-tr="Kimin için yazıyorsun?" data-en="Who are you writing for?">Kimin için yazıyorsun?</span>
+              <span class="note__dek" data-tr="Rapor, haklı çıkmak için değil, düzeltmek için yazılır." data-en="A report isn’t written to be right. It’s written to get things fixed.">Rapor, haklı çıkmak için değil, düzeltmek için yazılır.</span>
+            </span>
+            <span class="note__side">
+              <span class="note__read" data-tr="4 dk" data-en="4 min">4 dk</span>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 18L18 6M9 6h9v9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+            </span>
+          </button>
+        </div>
+
+        <p class="notes__foot" data-reveal data-tr="Bunlar makale değil; sahada kalan notlar. Bazıları hâlâ eksik." data-en="These aren’t articles; they’re notes left in the field. Some are still unfinished.">Bunlar makale değil; sahada kalan notlar. Bazıları hâlâ eksik.</p>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         05 — SİNYAL
+         ===================================================== -->
+    <section class="section section--dark contact" id="sinyal" aria-labelledby="sinyal-title">
+      <div class="wrap">
+        <header class="chapter" data-reveal>
+          <div class="chapter__left">
+            <span class="chapter__no">05</span>
+            <span class="chapter__name" data-tr="SİNYAL" data-en="SIGNAL">SİNYAL</span>
+          </div>
+          <span class="chapter__note" data-tr="KANAL AÇIK" data-en="CHANNEL OPEN">KANAL AÇIK</span>
+        </header>
+
+        <div class="contact__grid">
+          <div class="contact__copy">
+            <h2 class="display contact__title" id="sinyal-title" data-reveal>
+              <span class="display__line" data-tr="Kanal" data-en="The channel">Kanal</span>
+              <em class="display__line display__line--serif" data-tr="açık." data-en="is open.">açık.</em>
+            </h2>
+            <p class="contact__lead" data-reveal data-tr="Bir iş, bir fikir, bir açık. Ya da sadece merhaba. Niyetini net yaz; gerisini ben sorarım." data-en="A project, an idea, a vulnerability. Or just hello. Tell me what you want; I’ll ask the rest.">Bir iş, bir fikir, bir açık. Ya da sadece merhaba. Niyetini net yaz; gerisini ben sorarım.</p>
+            <p class="contact__direct" data-reveal>
+              <span class="micro" data-tr="DOĞRUDAN" data-en="DIRECT">DOĞRUDAN</span>
+              <a class="email-link" href="mailto:merhaba@mrstranger.site" data-email>merhaba@mrstranger.site</a>
+            </p>
+            <p class="contact__aside" data-reveal data-tr="Uygun olduğumda dönerim. Kısa yazmak iyi bir başlangıçtır." data-en="I reply when I can. Short messages are a good start.">Uygun olduğumda dönerim. Kısa yazmak iyi bir başlangıçtır.</p>
+          </div>
+
+          <form class="composer" id="signalForm" novalidate aria-labelledby="composer-title" data-reveal>
+            <div class="composer__head">
+              <h3 class="composer__title" id="composer-title" data-tr="SİNYAL TASLAĞI" data-en="SIGNAL DRAFT">SİNYAL TASLAĞI</h3>
+              <span class="composer__status-mark" aria-hidden="true"></span>
+            </div>
+
+            <div class="field">
+              <div class="field__row">
+                <label for="fromName" data-tr="KİMDEN" data-en="FROM">KİMDEN</label>
+                <span class="field__hint" data-tr="isteğe bağlı" data-en="optional">isteğe bağlı</span>
+              </div>
+              <input id="fromName" name="from" type="text" autocomplete="nickname" maxlength="80"
+                     placeholder="Rumuz yeter." data-tr-ph="Rumuz yeter." data-en-ph="A handle is enough.">
+            </div>
+
+            <div class="field">
+              <div class="field__row">
+                <label for="message" data-tr="MESAJ" data-en="MESSAGE">MESAJ</label>
+                <span class="field__counter" id="charCount" aria-live="polite">0 / 1200</span>
+              </div>
+              <textarea id="message" name="message" rows="5" maxlength="1200" required aria-describedby="formNote"
+                        placeholder="Ne düşünüyorsun?" data-tr-ph="Ne düşünüyorsun?" data-en-ph="What’s on your mind?"></textarea>
+            </div>
+
+            <div class="field">
+              <div class="field__row">
+                <label for="replyTo" data-tr="DÖNÜŞ ADRESİ" data-en="REPLY TO">DÖNÜŞ ADRESİ</label>
+                <span class="field__hint" data-tr="isteğe bağlı" data-en="optional">isteğe bağlı</span>
+              </div>
+              <input id="replyTo" name="reply" type="email" autocomplete="email" inputmode="email" maxlength="120"
+                     placeholder="isim@ornek.com" data-tr-ph="isim@ornek.com" data-en-ph="name@example.com">
+            </div>
+
+            <div class="composer__actions">
+              <button class="btn btn--solid" type="submit">
+                <span data-tr="Taslağı kopyala" data-en="Copy draft">Taslağı kopyala</span>
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><rect x="7" y="7" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 7V4H4v9h3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              </button>
+              <button class="btn btn--ghost" type="button" id="mailtoBtn">
+                <span data-tr="E-posta ile aç" data-en="Open in email">E-posta ile aç</span>
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 5h14v10H3zM3 6l7 5 7-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+              </button>
+            </div>
+
+            <p class="composer__status" id="formStatus" role="status" aria-live="polite"></p>
+            <p class="composer__note" id="formNote" data-tr="Bu form hiçbir veriyi sunucuya göndermez. Taslak cihazında oluşur; sen göndermeden hiçbir yere gitmez." data-en="This form sends nothing to a server. Your draft is created on your device; it doesn’t go anywhere until you send it.">Bu form hiçbir veriyi sunucuya göndermez. Taslak cihazında oluşur; sen göndermeden hiçbir yere gitmez.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================
+       FOOTER
+       ===================================================== -->
+  <footer class="site-foot theme-dark" id="footer">
+    <div class="wrap">
+      <div class="foot__top">
+        <div class="foot__brand" data-reveal>
+          <img src="assets/img/mark.svg" width="44" height="44" alt="" loading="lazy">
+          <p><em data-tr="İzinle. Kanıtla. Sessizce." data-en="With permission. With proof. Quietly.">İzinle. Kanıtla. Sessizce.</em></p>
+        </div>
+        <nav class="foot__nav" data-tr-label="Alt menü" data-en-label="Footer navigation" aria-label="Alt menü" data-reveal>
+          <span class="micro" data-tr="DİZİN" data-en="INDEX">DİZİN</span>
+          <a href="#kimlik"><span>01</span><span data-tr="Kimlik" data-en="Identity">Kimlik</span></a>
+          <a href="#yontem"><span>02</span><span data-tr="Yöntem" data-en="Method">Yöntem</span></a>
+          <a href="#ayna"><span>03</span><span data-tr="Ayna" data-en="Mirror">Ayna</span></a>
+          <a href="#kayitlar"><span>04</span><span data-tr="Kayıtlar" data-en="Notes">Kayıtlar</span></a>
+          <a href="#sinyal"><span>05</span><span data-tr="Sinyal" data-en="Signal">Sinyal</span></a>
+        </nav>
+        <div class="foot__contact" data-reveal>
+          <span class="micro" data-tr="SİNYAL" data-en="SIGNAL">SİNYAL</span>
+          <a class="foot__email" href="mailto:merhaba@mrstranger.site" data-email>merhaba@mrstranger.site</a>
+          <button class="foot__cmd" type="button" data-open-palette aria-haspopup="dialog" aria-controls="paletteDialog">
+            <span data-tr="Komut paleti" data-en="Command palette">Komut paleti</span>
+            <kbd data-cmd-key>Ctrl K</kbd>
+          </button>
+        </div>
+      </div>
+
+      <div class="foot__wordmark" aria-hidden="true">MRSTRANGER</div>
+
+      <div class="foot__meta">
+        <span>© <span data-year>2026</span> MRSTRANGER</span>
+        <span data-tr="SÜRÜM 1.0 — ARALIK 2026" data-en="VERSION 1.0 — DECEMBER 2026">SÜRÜM 1.0 — ARALIK 2026</span>
+        <span class="foot__time"><i aria-hidden="true"></i><span data-clock>00:00:00</span></span>
+      </div>
+
+      <p class="foot__colophon" data-tr-html="Bu sitede çerez, analitik veya üçüncü taraf isteği yok. Fontlar ve görseller kendi sunucusundan gelir. Portre: anonim bir beyefendi, 1900 — Fortepan 75919, kamu malı. Tipografi: Archivo, Newsreader, IBM Plex Mono <span class='nowrap'>(SIL OFL)</span>. Elle yazıldı; framework yok." data-en-html="No cookies, analytics or third-party requests on this site. Fonts and images are served from this domain. Portrait: an unidentified gentleman, 1900 — Fortepan 75919, public domain. Type: Archivo, Newsreader, IBM Plex Mono <span class='nowrap'>(SIL OFL)</span>. Hand-written; no framework.">Bu sitede çerez, analitik veya üçüncü taraf isteği yok. Fontlar ve görseller kendi sunucusundan gelir. Portre: anonim bir beyefendi, 1900 — Fortepan 75919, kamu malı. Tipografi: Archivo, Newsreader, IBM Plex Mono <span class="nowrap">(SIL OFL)</span>. Elle yazıldı; framework yok.</p>
+
+      <div class="foot__base">
+        <span class="micro">NO COOKIES / NO ANALYTICS / NO TRACKERS</span>
+        <a class="foot__up" href="#top">
+          <span data-tr="Başa dön" data-en="Back to top">Başa dön</span>
+          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" focusable="false"><path d="M10 16V4M5 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================
+       DIALOGS
+       ===================================================== -->
+  <dialog class="menu-dialog" id="menuDialog" aria-labelledby="menuTitle">
+    <div class="menu-dialog__inner wrap">
+      <div class="menu-dialog__top">
+        <div class="menu-dialog__brand">
+          <img src="assets/img/mark.svg" width="32" height="32" alt="">
+          <span id="menuTitle" class="micro" data-tr="DİZİN / DOSYA 001" data-en="INDEX / FILE 001">DİZİN / DOSYA 001</span>
+        </div>
+        <button class="icon-btn icon-btn--light" type="button" data-close-dialog data-tr-label="Menüyü kapat" data-en-label="Close menu" aria-label="Menüyü kapat">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg>
+        </button>
+      </div>
+
+      <nav class="menu-nav" data-tr-label="Bölümler" data-en-label="Sections" aria-label="Bölümler">
+        <a href="#kimlik" data-menu-link><span class="menu-nav__no">01</span><span class="menu-nav__label" data-tr="Kimlik" data-en="Identity">Kimlik</span><em data-tr="Dosya notu" data-en="File note">Dosya notu</em></a>
+        <a href="#yontem" data-menu-link><span class="menu-nav__no">02</span><span class="menu-nav__label" data-tr="Yöntem" data-en="Method">Yöntem</span><em data-tr="Nasıl çalışırım" data-en="How I work">Nasıl çalışırım</em></a>
+        <a href="#ayna" data-menu-link><span class="menu-nav__no">03</span><span class="menu-nav__label" data-tr="Ayna" data-en="Mirror">Ayna</span><em data-tr="Ağ seni nasıl görüyor" data-en="What the network sees">Ağ seni nasıl görüyor</em></a>
+        <a href="#kayitlar" data-menu-link><span class="menu-nav__no">04</span><span class="menu-nav__label" data-tr="Kayıtlar" data-en="Notes">Kayıtlar</span><em data-tr="Saha notları" data-en="Field notes">Saha notları</em></a>
+        <a href="#sinyal" data-menu-link><span class="menu-nav__no">05</span><span class="menu-nav__label" data-tr="Sinyal" data-en="Signal">Sinyal</span><em data-tr="Kanal açık" data-en="Channel open">Kanal açık</em></a>
+      </nav>
+
+      <div class="menu-dialog__foot">
+        <div class="lang lang--menu" role="group" aria-label="Dil / Language">
+          <button class="lang__btn" type="button" data-lang="tr" lang="tr" aria-pressed="true" aria-label="Türkçe">TR</button>
+          <span class="lang__sep" aria-hidden="true">/</span>
+          <button class="lang__btn" type="button" data-lang="en" lang="en" aria-pressed="false" aria-label="English">EN</button>
+        </div>
+        <button class="foot__cmd" type="button" data-open-palette aria-haspopup="dialog" aria-controls="paletteDialog">
+          <span data-tr="Komut paleti" data-en="Command palette">Komut paleti</span>
+          <kbd data-cmd-key>Ctrl K</kbd>
+        </button>
+      </div>
+      <p class="menu-dialog__mail"><a href="mailto:merhaba@mrstranger.site" data-email>merhaba@mrstranger.site</a></p>
+    </div>
+  </dialog>
+
+  <dialog class="palette" id="paletteDialog" aria-labelledby="paletteTitle">
+    <div class="palette__box">
+      <div class="palette__head">
+        <span class="palette__label" id="paletteTitle" data-tr="KOMUT PALETİ" data-en="COMMAND PALETTE">KOMUT PALETİ</span>
+        <span class="palette__brand" aria-hidden="true">MRSTRANGER / 001</span>
+      </div>
+      <div class="palette__inputwrap">
+        <span class="palette__prompt" aria-hidden="true">&gt;</span>
+        <input class="palette__input" id="paletteInput" type="text" role="combobox" aria-expanded="true" aria-controls="paletteList" aria-autocomplete="list" aria-activedescendant="" autocomplete="off" autocapitalize="off" spellcheck="false"
+               placeholder="Bir bölüm ara ya da komut yaz…" data-tr-ph="Bir bölüm ara ya da komut yaz…" data-en-ph="Search sections or type a command…" aria-label="Komut ara" data-tr-aria="Komut ara" data-en-aria="Search commands">
+        <button class="icon-btn palette__close" type="button" data-close-dialog data-tr-label="Kapat" data-en-label="Close" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+        </button>
+      </div>
+      <div class="palette__result" id="paletteResult" hidden></div>
+      <ul class="palette__list" id="paletteList" role="listbox" aria-label="Sonuçlar" data-tr-aria="Sonuçlar" data-en-aria="Results"></ul>
+      <div class="palette__empty" id="paletteEmpty" hidden></div>
+      <div class="palette__foot">
+        <span class="palette__hint" id="paletteHint"></span>
+        <span class="palette__keys" data-tr-html="<kbd>↑</kbd><kbd>↓</kbd> gez <kbd>↵</kbd> aç <kbd>Esc</kbd> kapat" data-en-html="<kbd>↑</kbd><kbd>↓</kbd> move <kbd>↵</kbd> open <kbd>Esc</kbd> close"><kbd>↑</kbd><kbd>↓</kbd> gez <kbd>↵</kbd> aç <kbd>Esc</kbd> kapat</span>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="reader" id="readerDialog" aria-labelledby="readerTitle">
+    <article class="reader__paper">
+      <header class="reader__top">
+        <span class="reader__label" id="readerLabel">KAYIT 01 / OPSEC</span>
+        <button class="icon-btn icon-btn--ink" type="button" data-close-dialog data-tr-label="Okumayı kapat" data-en-label="Close reader" aria-label="Okumayı kapat">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg>
+        </button>
+      </header>
+      <div class="reader__scroll">
+        <p class="reader__date" id="readerDate"></p>
+        <h2 class="reader__title" id="readerTitle"></h2>
+        <p class="reader__dek" id="readerDek"></p>
+        <div class="reader__body" id="readerBody"></div>
+        <footer class="reader__foot">
+          <span class="reader__foot-mark" aria-hidden="true"></span>
+          <span data-tr="MRSTRANGER — SAHA NOTU" data-en="MRSTRANGER — FIELD NOTE">MRSTRANGER — SAHA NOTU</span>
+          <span class="reader__read" id="readerRead"></span>
+        </footer>
+      </div>
+    </article>
+  </dialog>
+
+  <div class="sr-only" id="liveRegion" role="status" aria-live="polite"></div>
+</body>
+</html>
