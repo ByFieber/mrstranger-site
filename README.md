@@ -129,7 +129,7 @@ diğer sağlayıcılarda zararsızdır, istenirse silinir. Build adımı yoktur.
   akordeon, iz yenileme, form doğrulama + panoya kopyalama, TR/EN geçişi ve kalıcılık, `Esc`/dışarı tıklama,
   odak geri dönüşü.
 - Dil geçişinde redaksiyonların açık/kapalı durumu korunur; açık redaksiyon metinleri de çevrilir.
-- Toplam sayfa ağırlığı (gzip, ilk yükleme): ~230 KB; 15 istek; 618 DOM düğümü; 0 dış istek.
+- Toplam sayfa ağırlığı (gzip, ilk yükleme): ~245 KB; 15 istek; ~615 DOM düğümü; 0 dış istek.
 
 ## Krediler
 
