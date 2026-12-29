@@ -1,13 +1,13 @@
 {
   "name": "MrStranger — Bağımsız güvenlik araştırmacısı",
   "short_name": "MrStranger",
-  "description": "İzinli sızma testleri, OSINT ve savunma. Her iz bir sorudur.",
+  "description": "İzinli sızma testleri, OSINT ve savunma. Saha panosu, yerel araçlar ve notlar. Her iz bir sorudur.",
   "lang": "tr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0b0c0a",
-  "theme_color": "#0b0c0a",
+  "background_color": "#05090c",
+  "theme_color": "#05090c",
   "icons": [
     { "src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

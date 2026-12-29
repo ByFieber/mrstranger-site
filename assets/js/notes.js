@@ -4,6 +4,34 @@
    trusted HTML strings; edit copy here, layout lives in app.js.
    ========================================================= */
 window.MR_NOTES = {
+  "golge-api": {
+    tr: {
+      cat: "API",
+      date: "19.12.2026",
+      read: "6 dk",
+      title: "Gölge API’ler",
+      dek: "Envanterde olmayan servis, kimsenin korumadığı servistir.",
+      body: [
+        "<p>Envanter, bir şirketin kendine anlattığı hikâyedir. Gölge API ise o hikâyede adı geçmeyen, ama gece gündüz çalışan servistir. Eski bir mobil sürümün bağlı kaldığı uç nokta, bir ekipten diğerine devredilirken unutulan entegrasyon, yalnızca iç ağdan erişildiği sanılan ama aslında internete açık bir yol…</p>",
+        "<p>Gölge API’ler kötü niyetle doğmaz. Çoğu zaman bir demo, bir “geçici” çözüm ya da kimsenin sahiplenmediği bir ara katman olarak başlar. Kimse kaldırmaya cesaret edemez; çünkü kimse neyi kıracağını bilmez. Böylece sessizce yaşlanır ve kimlik doğrulaması olmayan bir alışkanlığa dönüşür.</p>",
+        "<p>Bir sızma testinde en değerli anlardan biri, envanterde olmayan bir servis bulmaktır. Dokümantasyon yalan söylemez; sadece gerçeğin bir kısmını anlatır. Trafik, sertifika şeffaflık kayıtları, eski istemciler ve DNS kayıtları yalan söylemez. Gölgeyi bulmak için önce ışığı nereye tutacağını bilmek gerekir.</p>",
+        "<p>Çözüm bir araç listesi değil, bir alışkanlık: her servisin bir sahibi, her ucun bir envanter kaydı, her istemcinin bir sürümü olsun. Kapatılmayan bir kapı, çoğu zaman kimsenin kapı olduğunu hatırlamadığı kapıdır.</p>"
+      ]
+    },
+    en: {
+      cat: "API",
+      date: "19.12.2026",
+      read: "6 min",
+      title: "Shadow APIs",
+      dek: "A service that isn’t in the inventory is a service nobody is guarding.",
+      body: [
+        "<p>An inventory is the story a company tells itself. A shadow API is the service that isn’t in that story but runs day and night. An endpoint an old mobile release still talks to, an integration forgotten during a handover, a path assumed to be internal-only but open to the internet.</p>",
+        "<p>Shadow APIs are rarely born from malice. They start as a demo, a “temporary” fix, or a middleware nobody owns. No one dares remove it because no one knows what it might break. So it ages quietly and becomes a habit with no authentication.</p>",
+        "<p>One of the most valuable moments in a penetration test is finding a service that isn’t in the inventory. Documentation doesn’t lie; it just tells part of the truth. Traffic, certificate transparency logs, old clients and DNS records don’t lie. To find the shadow, you first need to know where to point the light.</p>",
+        "<p>The fix isn’t a tool list; it’s a habit: every service has an owner, every endpoint has an inventory entry, every client has a version. A door left open is usually the one nobody remembers was a door.</p>"
+      ]
+    }
+  },
   iz: {
     tr: {
       cat: "OPSEC",
@@ -29,6 +57,34 @@ window.MR_NOTES = {
         "<p>A good operator doesn’t work to “avoid being caught”. They work to know which trace they left. Which account was opened from which network, which browser profile was used for what, which metadata stayed in which file. That knowledge doesn’t make them invisible; it keeps them from panicking. It lets them notice a mistake in time.</p>",
         "<p>So good opsec looks less like an exciting escape plan and more like a boring routine. Separate profiles, clean accounts, unnecessary permissions switched off, files that aren’t kept “to delete later”. Boring — because most systems that survive are boring.</p>",
         "<p>Which leaves the real question: do you want to leave no trace, or do you want to forget that the trace you leave is yours? Those are different jobs. The second one costs more.</p>"
+      ]
+    }
+  },
+  "kapanmayan-kapi": {
+    tr: {
+      cat: "YAPILANDIRMA",
+      date: "05.12.2026",
+      read: "5 dk",
+      title: "Kapanmayan kapı",
+      dek: "Varsayılan ayar, kimsenin seçmediği bir karardır.",
+      body: [
+        "<p>Bir sistemin en tehlikeli ayarı, hiç kimsenin bilinçli olarak seçmediği ayardır. Varsayılan parola, varsayılan izin, varsayılan hata mesajı, varsayılan açık port. Kurulum sırasında “sonra bakarız” denen her şey, bir gün birinin işini kolaylaştırır. Çoğu zaman da yanlış kişinin.</p>",
+        "<p>Yapılandırma borcu, kod borcundan daha sessizdir. Kod değişince testler kırmızıya döner; yanlış ayar yıllarca yeşil yanmaya devam eder. Kimse fark etmez, çünkü hiçbir şey bozulmamıştır. Sadece fazladan bir kapı açıkmıştır.</p>",
+        "<p>Bu yüzden savunma tarafında ilk baktığım şeylerden biri “ne eklenmiş” değil, “ne kalmış”tır. Kapatılmamış yönetim arayüzleri, eski yedekler, test hesapları, aşırı yetkili servis kullanıcıları… Hepsi bir kez mantıklı bir kararla açılmıştır. Sorun kararın kendisi değil, süresinin dolmasıdır.</p>",
+        "<p>İyi yapılandırma, güzel bir cümle gibi değil, iyi bir kapı gibi çalışır: açıldığında kimin girdiğini bilir, kapandığında iz bırakır. Ve çoğu zaman en güvenli ayar, en az gösterişli olanıdır.</p>"
+      ]
+    },
+    en: {
+      cat: "CONFIG",
+      date: "05.12.2026",
+      read: "5 min",
+      title: "The door that never closes",
+      dek: "A default setting is a decision nobody made.",
+      body: [
+        "<p>The most dangerous setting on a system is the one nobody chose deliberately. A default password, a default permission, a default error message, a default open port. Everything put off with “we’ll look at it later” makes someone’s job easier one day. Usually the wrong someone.</p>",
+        "<p>Configuration debt is quieter than code debt. When code changes, tests turn red; a bad setting can stay green for years. Nobody notices, because nothing broke. A door was simply left open.</p>",
+        "<p>So on the defensive side, one of the first things I look at isn’t what was added — it’s what was left. Exposed admin interfaces, old backups, test accounts, over-privileged service users. Each was once opened by a reasonable decision. The problem isn’t the decision; it’s that it expired.</p>",
+        "<p>Good configuration works not like a nice sentence but like a good door: it knows who came in when opened, and leaves a mark when closed. Most of the time, the safest setting is the least impressive one.</p>"
       ]
     }
   },

@@ -32,12 +32,12 @@
   var DYN = {
     meta: {
       title: {
-        tr: "MrStranger — Bağımsız güvenlik araştırmacısı",
-        en: "MrStranger — Independent security researcher"
+        tr: "MrStranger — Güvenlik araştırmacısı & saha dosyası",
+        en: "MrStranger — Security researcher & field dossier"
       },
       description: {
-        tr: "MrStranger: izinli sızma testleri, açık kaynak istihbaratı ve savunma. Her iz bir sorudur. Çerez yok, izleyici yok.",
-        en: "MrStranger: authorized penetration testing, open-source intelligence and defense. Every trace is a question. No cookies, no trackers."
+        tr: "MrStranger: izinli sızma testleri, OSINT ve savunma. Saha panosu, yerel sızıntı tarayıcı, araç kemeri, saha konsolu ve notlar. Çerez yok, izleyici yok.",
+        en: "MrStranger: authorized penetration testing, OSINT and defense. Ops deck, local leak scanner, field kit, console and notes. No cookies, no trackers."
       }
     },
     palette: {
@@ -58,6 +58,8 @@
       actions: {
         lang: { tr: "Dili değiştir: English", en: "Switch language: Türkçe" },
         trace: { tr: "İzi yenile ve Ayna’ya git", en: "Refresh trace and open Mirror" },
+        leak: { tr: "Sızıntı tarayıcıyı aç", en: "Open leak scanner" },
+        console: { tr: "Saha konsolunu aç", en: "Open field console" },
         email: { tr: "E-posta adresini kopyala", en: "Copy e-mail address" },
         top: { tr: "Başa dön", en: "Back to top" }
       },
@@ -88,18 +90,268 @@
       mailOpening: { tr: "E-posta uygulaması açılıyor…", en: "Opening your email app…" },
       subject: { tr: "Sinyal — mrstranger.site", en: "Signal — mrstranger.site" },
       fromUnset: { tr: "Belirtilmedi", en: "Not provided" },
-      copyFooter: { tr: "— mrstranger.site üzerinden", en: "— via mrstranger.site" }
+      copyFooter: { tr: "— mrstranger.site üzerinden", en: "— via mrstranger.site" },
+      topicLine: { tr: "Konu", en: "Topic" },
+      topics: {
+        pentest: { tr: "Sızma testi", en: "Penetration testing" },
+        osint: { tr: "OSINT", en: "OSINT" },
+        defense: { tr: "Savunma", en: "Defense" },
+        tooling: { tr: "Araç / otomasyon", en: "Tooling / automation" },
+        hello: { tr: "Sadece merhaba", en: "Just hello" }
+      }
     },
     toast: {
       emailCopied: { tr: "E-posta adresi kopyalandı.", en: "E-mail address copied." },
-      emailFail: { tr: "Kopyalanamadı. Adres: " + SITE.email, en: "Couldn’t copy. Address: " + SITE.email }
+      emailFail: { tr: "Kopyalanamadı. Adres: " + SITE.email, en: "Couldn’t copy. Address: " + SITE.email },
+      linkCopied: { tr: "Kayıt bağlantısı kopyalandı.", en: "Note link copied." },
+      linkFail: { tr: "Bağlantı kopyalanamadı.", en: "Couldn’t copy the link." }
     },
     reader: {
       prefix: { tr: "KAYIT", en: "NOTE" }
+    },
+    kit: {
+      status: { one: { tr: "araç", en: "tool" }, many: { tr: "araç", en: "tools" } }
+    },
+    leak: {
+      sev: {
+        critical: { tr: "Kritik", en: "Critical" },
+        high: { tr: "Yüksek", en: "High" },
+        medium: { tr: "Orta", en: "Medium" },
+        low: { tr: "Düşük", en: "Low" }
+      },
+      verdicts: {
+        clean: { tr: "Temiz görünüyor", en: "Looks clean" },
+        low: { tr: "Düşük risk", en: "Low risk" },
+        mid: { tr: "Dikkat", en: "Caution" },
+        high: { tr: "Yüksek risk", en: "High risk" },
+        critical: { tr: "Ciddi sızıntı", en: "Critical exposure" }
+      },
+      risk: { tr: "RİSK SKORU", en: "RISK SCORE" },
+      findings: { tr: "BULGULAR", en: "FINDINGS" },
+      preview: { tr: "MASKELENMİŞ ÖNİZLEME", en: "MASKED PREVIEW" },
+      copySummary: { tr: "Özeti kopyala", en: "Copy summary" },
+      emptyInput: { tr: "Önce bir metin yapıştır ya da örneği yükle.", en: "Paste some text or load the sample first." },
+      sampleLoaded: { tr: "Örnek yüklendi. İçindeki tüm değerler sahtedir.", en: "Sample loaded. Every value inside is fake." },
+      scanDone: { tr: "Tarama tamamlandı.", en: "Scan complete." },
+      cleared: { tr: "Alan temizlendi.", en: "Field cleared." },
+      cleanTitle: { tr: "Belirgin bir sır bulamadım.", en: "No obvious secrets found." },
+      cleanDesc: { tr: "Bu bir garanti değil: bağlam, dosya meta verisi veya alışılmadık bir desen gözden kaçmış olabilir.", en: "This isn’t a guarantee: context, file metadata or an unfamiliar pattern may have slipped through." },
+      truncated: { tr: "Önizleme kısaltıldı.", en: "Preview truncated." },
+      copied: { tr: "Tarama özeti panoya kopyalandı.", en: "Scan summary copied to clipboard." },
+      copyFail: { tr: "Özet kopyalanamadı.", en: "Couldn’t copy the summary." },
+      noSensitive: { tr: "Gizli görünen bir şey yok.", en: "Nothing here looks secret." },
+      idleTitle: { tr: "Sonuç bekleniyor", en: "Awaiting input" },
+      idleDesc: { tr: "Metni yapıştır, örneği dene ya da kendi notlarından bir parça at. Kural motoru kalanını yapar.", en: "Paste some text, try the sample, or drop in a piece of your own notes. The rule engine does the rest." }
     }
   };
 
   function L(pair) { return pair ? (pair[lang] || pair.tr) : ""; }
+
+  /* ---------- attack-surface map content ---------- */
+  var SURFACE = {
+    dns: {
+      no: "01",
+      title: { tr: "DNS & Alan Adları", en: "DNS & Domains" },
+      tag: { tr: "İLK TEMAS", en: "FIRST CONTACT" },
+      desc: { tr: "Alan adı bir kapıdır; alt alan adları çoğu zaman unutulmuş odalardır.", en: "A domain is a door; subdomains are often rooms someone forgot." },
+      points: {
+        tr: ["Eski ve sahipsiz alt alan adları", "Sertifika şeffaflık kayıtları", "Marka taklidi ve benzer alan adları"],
+        en: ["Old and unclaimed subdomains", "Certificate transparency logs", "Brand impersonation and lookalike domains"]
+      }
+    },
+    edge: {
+      no: "02",
+      title: { tr: "Sınır & Edge", en: "Edge & CDN" },
+      tag: { tr: "GÖRÜNEN YÜZEY", en: "VISIBLE SURFACE" },
+      desc: { tr: "İnternete açılan ilk milimetre; burada yapılan hata herkes tarafından görülür.", en: "The first millimetre exposed to the internet; a mistake here is visible to everyone." },
+      points: {
+        tr: ["CDN/WAF arkasındaki gerçek origin", "Açık portlar ve servis parmak izleri", "TLS, başlık ve önbellek yapılandırması"],
+        en: ["The real origin behind CDN/WAF", "Open ports and service fingerprints", "TLS, header and cache configuration"]
+      }
+    },
+    app: {
+      no: "03",
+      title: { tr: "Web & API", en: "Web & API" },
+      tag: { tr: "MANTIK KATMANI", en: "LOGIC LAYER" },
+      desc: { tr: "Kodun değil, mantığın sınandığı yer. Yetki sınırları çoğu zaman kapıdan değil, pencereden kaçar.", en: "Where logic, not code, is tested. Authorization boundaries often leave through a window, not the door." },
+      points: {
+        tr: ["Yetki sınırları ve oturum yönetimi", "API’lerde nesne düzeyi erişim", "İş mantığı ve yarış koşulları"],
+        en: ["Authorization boundaries and sessions", "Object-level access in APIs", "Business logic and race conditions"]
+      }
+    },
+    mail: {
+      no: "04",
+      title: { tr: "Posta & İnsan", en: "Mail & People" },
+      tag: { tr: "ESKİ PROTOKOL", en: "OLD PROTOCOL" },
+      desc: { tr: "En eski ağ protokolü hâlâ en çok yanlış yapılanı. Bir e-posta hem kapı hem kimlik olabilir.", en: "The oldest network protocol is still the most misconfigured. An email can be a door and an identity at once." },
+      points: {
+        tr: ["SPF, DKIM ve DMARC yapılandırması", "Başlıklarda kalan bilgi izleri", "Parola sıfırlama ve hesap akışları"],
+        en: ["SPF, DKIM and DMARC configuration", "Information left in headers", "Password-reset and account flows"]
+      }
+    },
+    cloud: {
+      no: "05",
+      title: { tr: "Bulut & SaaS", en: "Cloud & SaaS" },
+      tag: { tr: "SİZİN OLMAYAN MAKİNE", en: "SOMEONE ELSE’S MACHINE" },
+      desc: { tr: "Sizin sunucunuz olmayan ama verinizi tutan yer. Sorumluluk paylaşılır; unutulan kısım genelde sizde kalır.", en: "Someone else’s machine, holding your data. Responsibility is shared; the forgotten part is usually yours." },
+      points: {
+        tr: ["Açık depolama kovaları", "Aşırı yetkili servis hesapları", "Entegrasyon token’ları ve webhook’lar"],
+        en: ["Exposed storage buckets", "Over-privileged service accounts", "Integration tokens and webhooks"]
+      }
+    },
+    people: {
+      no: "06",
+      title: { tr: "İnsan & Arşiv", en: "People & Archive" },
+      tag: { tr: "EN ESKİ SÜRÜM", en: "OLDEST VERSION" },
+      desc: { tr: "Sistemlerin en eski sürümü: insan. Unutulmayan bir yorum, eski bir ekran görüntüsü, açık bir profil.", en: "The oldest version of every system: people. A comment nobody deleted, an old screenshot, a public profile." },
+      points: {
+        tr: ["Herkese açık profiller ve meta veri", "Sızmış kimlik bilgileri", "Sosyal mühendislik yüzeyi"],
+        en: ["Public profiles and metadata", "Leaked credentials", "Social-engineering surface"]
+      }
+    }
+  };
+
+  /* ---------- local leak-linter rules (pattern based, nothing leaves the page) ---------- */
+  var LEAK_RULES = [
+    {
+      id: "private-key", weight: 35, sev: "critical", mask: "private",
+      label: { tr: "Özel anahtar bloğu", en: "Private key block" },
+      hint: { tr: "Bu bloğu hemen kaldır; anahtar sızmış sayılmalı ve döndürülmeli.", en: "Remove this block now; treat the key as leaked and rotate it." },
+      re: /-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----/g
+    },
+    {
+      id: "aws", weight: 35, sev: "critical", mask: "key",
+      label: { tr: "AWS erişim anahtarı", en: "AWS access key" },
+      hint: { tr: "Anahtarı iptal et, erişim kayıtlarını incele.", en: "Revoke the key and review access logs." },
+      re: /\b(?:AKIA|ASIA|AIDA|AROA)[A-Z0-9]{16}\b/g
+    },
+    {
+      id: "github", weight: 30, sev: "critical", mask: "key",
+      label: { tr: "GitHub token’ı", en: "GitHub token" },
+      hint: { tr: "Token’ı iptal et; hangi repolara eriştiğine bak.", en: "Revoke the token and check which repositories it reached." },
+      re: /\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{20,})\b/g
+    },
+    {
+      id: "gitlab", weight: 30, sev: "critical", mask: "key",
+      label: { tr: "GitLab token’ı", en: "GitLab token" },
+      hint: { tr: "Token’ı iptal et ve erişim kapsamını daralt.", en: "Revoke the token and narrow its scope." },
+      re: /\bglpat-[A-Za-z0-9_-]{20,}\b/g
+    },
+    {
+      id: "stripe", weight: 30, sev: "critical", mask: "key",
+      label: { tr: "Stripe canlı anahtarı", en: "Stripe live key" },
+      hint: { tr: "Canlı anahtarı hemen döndür; ödeme akışını izle.", en: "Rotate the live key immediately and watch payment activity." },
+      re: /\b(?:sk|rk)_live_[0-9A-Za-z]{16,}\b/g
+    },
+    {
+      id: "google", weight: 22, sev: "high", mask: "key",
+      label: { tr: "Google API anahtarı", en: "Google API key" },
+      hint: { tr: "Anahtarı kısıtla veya döndür; kullanımını kontrol et.", en: "Restrict or rotate the key; check how it was used." },
+      re: /\bAIza[0-9A-Za-z_-]{35}\b/g
+    },
+    {
+      id: "slack", weight: 22, sev: "high", mask: "key",
+      label: { tr: "Slack token’ı", en: "Slack token" },
+      hint: { tr: "Token’ı iptal et ve uygulama izinlerini gözden geçir.", en: "Revoke the token and review app permissions." },
+      re: /\bxox[baprs]-[0-9A-Za-z-]{10,}\b/g
+    },
+    {
+      id: "jwt", weight: 20, sev: "high", mask: "jwt",
+      label: { tr: "JWT", en: "JWT" },
+      hint: { tr: "İmza doğrulanmıyorsa veya süresi uzunsa token’ı yenile.", en: "If the signature isn’t verified or the lifetime is long, reissue the token." },
+      re: /\beyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\b/g
+    },
+    {
+      id: "bearer", weight: 15, sev: "high", mask: "bearer",
+      label: { tr: "Bearer token", en: "Bearer token" },
+      hint: { tr: "Yetkilendirme başlığını loglardan ve mesajlardan çıkar.", en: "Keep authorization headers out of logs and messages." },
+      re: /\bBearer\s+[A-Za-z0-9\-._~+/]{16,}=*/g
+    },
+    {
+      id: "iban", weight: 18, sev: "high", mask: "iban",
+      label: { tr: "IBAN", en: "IBAN" },
+      hint: { tr: "Finansal hesap numarasını herkese açık paylaşma.", en: "Don’t share financial account numbers publicly." },
+      re: /\bTR\d{24}\b/g
+    },
+    {
+      id: "eth", weight: 18, sev: "high", mask: "wallet",
+      label: { tr: "Ethereum cüzdan adresi", en: "Ethereum wallet address" },
+      hint: { tr: "Bu adresle ilişkili kimliğini ifşa etmediğinden emin ol.", en: "Make sure you aren’t linking this address to your identity." },
+      re: /\b0x[a-fA-F0-9]{40}\b/g
+    },
+    {
+      id: "btc", weight: 18, sev: "high", mask: "wallet",
+      label: { tr: "Bitcoin cüzdan adresi", en: "Bitcoin wallet address" },
+      hint: { tr: "Cüzdan adresini kimlik bilgilerinle aynı yerde paylaşma.", en: "Don’t publish this wallet alongside identifying details." },
+      re: /\b(?:bc1[a-z0-9]{11,71}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})\b/g
+    },
+    {
+      id: "secret-assign", weight: 15, sev: "high", mask: "assign",
+      label: { tr: "Olası parola / anahtar ataması", en: "Possible password / key assignment" },
+      hint: { tr: "Değeri ortam değişkenine taşı; koda ve mesaja yazma.", en: "Move the value to an environment variable; keep it out of code and messages." },
+      re: /(?:^|[\s,;{(["'])([A-Za-z0-9_.-]*(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token|client[_-]?secret)[A-Za-z0-9_.-]*)\s*[:=]\s*["']?([^\s"'`,;{}]{6,})/gim
+    },
+    {
+      id: "url-cred", weight: 14, sev: "high", mask: "url",
+      label: { tr: "URL içinde kimlik bilgisi", en: "Credential inside a URL" },
+      hint: { tr: "URL’ler loglara ve tarayıcı geçmişine düşer; kimlik bilgisini çıkar.", en: "URLs end up in logs and browser history; remove the credential." },
+      re: /\bhttps?:\/\/[^\s:@/]+:[^\s@/]+@[^\s]+/g
+    },
+    {
+      id: "email", weight: 8, sev: "medium", mask: "email",
+      label: { tr: "E-posta adresi", en: "E-mail address" },
+      hint: { tr: "Bağlama göre tekil veri olabilir; gereksiz yere paylaşma.", en: "May be personal data depending on context; don’t share it needlessly." },
+      re: /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g
+    },
+    {
+      id: "ipv4", weight: 6, sev: "low", mask: "ip",
+      label: { tr: "IPv4 adresi", en: "IPv4 address" },
+      hint: { tr: "İç ağ adresleri iç yapıyı sızdırır; dışa dönük paylaşımda maskele.", en: "Internal addresses leak structure; mask them in public output." },
+      re: /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g
+    }
+  ];
+
+  /* Fake payload for the demo. Sensitive-looking literals are assembled from
+     fragments at runtime so a repository secret scanner does not mistake this
+     deliberately invalid demo data for a live credential. */
+  var LEAK_SAMPLE = (function () {
+    var aws = "AKIA" + "IOSFODNN7EXAMPLE";
+    var github = "ghp_" + "1234567890abcdefghijklmnopqrstuvwxyz";
+    var stripe = "sk_" + "live_" + "51ExampleExampleExampleExample";
+    var jwt = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9." + "eyJzdWIiOiJ0ZXN0IiwiaWF0IjoxfQ." + "invalid_signature_example";
+    var iban = "TR33" + "0006100519786457841326";
+    var wallet = "0x5290" + "8400098527886E0F7030069857D2E4169EE7";
+    var key = "-----BEGIN " + "RSA PRIVATE KEY-----\n" +
+      "MIIEowIBAAKCAQEA0Z3VS5JJcds3xfn/ygWyF8PbnGy0AHB7M7S2f0aExampleFakeKey\n" +
+      "-----END " + "RSA PRIVATE KEY-----\n";
+    function build(a, b, stripeLabel, walletLabel) {
+      return [
+        a, "",
+        b,
+        "AWS_ACCESS_KEY_ID=" + aws,
+        "DB_PASSWORD=" + "super-" + "secret-example-42",
+        "GITHUB_TOKEN=" + github,
+        stripeLabel + stripe,
+        "JWT: " + jwt,
+        "IBAN: " + iban,
+        walletLabel + wallet,
+        "",
+        key
+      ].join("\n");
+    }
+    return {
+      tr: build(
+        "Aşağıdaki metin tamamen sahtedir — örnek yükü.",
+        "Merhaba, test notu: sunucu 203.0.113.42, hesap stranger@example.com.",
+        "Stripe anahtarı: ", "Cüzdan: "
+      ),
+      en: build(
+        "Everything below is fake — a sample payload.",
+        "Hello, test note: server 203.0.113.42, account stranger@example.com.",
+        "Stripe key: ", "Wallet: "
+      )
+    };
+  })();
 
   /* ---------- language state ---------- */
   var lang = "tr";
@@ -127,6 +379,26 @@
   var readerDek = $("#readerDek");
   var readerBody = $("#readerBody");
   var readerRead = $("#readerRead");
+  var readerScroll = $(".reader__scroll", readerDialog);
+  var readerProgress = $("#readerProgress");
+  var readerProgressWrap = $(".reader__progress", readerDialog);
+  var readerPrev = $("#readerPrev");
+  var readerNext = $("#readerNext");
+  var readerPrevTitle = $("#readerPrevTitle");
+  var readerNextTitle = $("#readerNextTitle");
+  var readerCopy = $("#readerCopy");
+  var consoleDialog = $("#consoleDialog");
+  var consoleLog = $("#consoleLog");
+  var consoleInput = $("#consoleInput");
+  var consoleHint = $("#consoleHint");
+  var surfaceRoot = $("#surfaceMap");
+  var surfacePanel = $("#surfacePanel");
+  var kitGrid = $("#kitGrid");
+  var kitStatus = $("#kitStatus");
+  var leakInput = $("#leakInput");
+  var leakResult = $("#leakResult");
+  var leakStatus = $("#leakStatus");
+  var leakCharCount = $("#leakCharCount");
   var eyeToggle = $("#eyeToggle");
   var filecard = $("#filecard");
   var form = $("#signalForm");
@@ -143,7 +415,7 @@
   var redactTotal = $("#redactTotal");
   var redactDone = $("#redactDone");
   var liveRegion = $("#liveRegion");
-  var allDialogs = [menuDialog, paletteDialog, readerDialog].filter(Boolean);
+  var allDialogs = [menuDialog, paletteDialog, consoleDialog, readerDialog].filter(Boolean);
 
   /* ---------- state ---------- */
   var menuOpener = null;
@@ -160,6 +432,15 @@
   var traceScanSeen = false;
   var traceScanTimer = null;
   var traceState = { id: "", seed: 0, drawn: false };
+  var consoleOpener = null;
+  var skipConsoleRestore = false;
+  var consoleHistory = [];
+  var consoleHistoryIndex = -1;
+  var consoleBooted = false;
+  var currentSurface = "dns";
+  var currentKit = "all";
+  var leakState = { findings: null, score: 0, verdict: "clean", scanned: false };
+  var hashBeforeReader = "";
 
   /* =========================================================
      DIALOG HELPERS
@@ -276,12 +557,18 @@
     updateClock();
     renderLedger();
     updateYear();
+    renderSurface();
+    updateKitStatus();
+    renderLeak();
+    updateLeakCounter();
+    updateConsoleHint();
+    if (!initial) setLeakStatus("", "");
 
     if (paletteDialog && paletteDialog.open) {
       renderPalette();
     }
     if (readerDialog && readerDialog.open && currentNote) {
-      renderNote(currentNote);
+      renderNote(currentNote, true);
     }
     clearFormStatus();
     updateCharCount();
@@ -333,6 +620,8 @@
      ========================================================= */
   function initHeader() {
     var ticking = false;
+    var sections = $$("main section[id]:not(#ana)");
+    var links = $$(".nav__link[data-nav]");
     function paint() {
       ticking = false;
       var top = window.pageYOffset || document.documentElement.scrollTop || 0;
@@ -341,6 +630,17 @@
         var max = document.documentElement.scrollHeight - window.innerHeight;
         var p = max > 0 ? Math.min(1, Math.max(0, top / max)) : 0;
         scrollProgress.style.transform = "scaleX(" + p.toFixed(4) + ")";
+      }
+      if (sections.length && links.length) {
+        var marker = window.innerHeight * 0.42;
+        var activeId = "";
+        for (var i = 0; i < sections.length; i++) {
+          if (sections[i].getBoundingClientRect().top <= marker) activeId = sections[i].id;
+        }
+        links.forEach(function (a) {
+          if (a.getAttribute("data-nav") === activeId) a.setAttribute("aria-current", "true");
+          else a.removeAttribute("aria-current");
+        });
       }
     }
     function onScroll() {
@@ -351,22 +651,6 @@
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     paint();
-
-    var sections = $$("main section[id]:not(#ana)");
-    var links = $$(".nav__link[data-nav]");
-    if ("IntersectionObserver" in window && sections.length) {
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          var id = entry.target.getAttribute("id");
-          links.forEach(function (a) {
-            if (a.getAttribute("data-nav") === id) a.setAttribute("aria-current", "true");
-            else a.removeAttribute("aria-current");
-          });
-        });
-      }, { rootMargin: "-38% 0px -55% 0px", threshold: 0 });
-      sections.forEach(function (s) { io.observe(s); });
-    }
 
     var ticker = $(".ticker");
     if (ticker && "IntersectionObserver" in window) {
@@ -742,7 +1026,7 @@
           }
         }
       }
-      ctx.strokeStyle = index ? "#d63a12" : "#11110e";
+      ctx.strokeStyle = index ? "#0b7d80" : "#05090c";
       ctx.lineWidth = index ? 2.6 : 1.95;
       ctx.stroke();
     }
@@ -750,7 +1034,7 @@
     /* faint survey crosshair, drawn under the ink layer */
     ctx.save();
     ctx.globalAlpha = 0.42;
-    ctx.strokeStyle = "#11110e";
+      ctx.strokeStyle = "#05090c";
     ctx.lineWidth = 1.3;
     ctx.setLineDash([2, 9]);
     ctx.beginPath();
@@ -759,7 +1043,7 @@
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = "#d63a12";
+      ctx.strokeStyle = "#0b7d80";
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(px(-0.028), py(0)); ctx.lineTo(px(0.028), py(0));
@@ -868,9 +1152,781 @@
   }
 
   /* =========================================================
+     ATTACK SURFACE MAP
+     ========================================================= */
+  function renderSurface() {
+    if (!surfaceRoot) return;
+    var item = SURFACE[currentSurface] || SURFACE.dns;
+    var code = $("#surfaceCode");
+    var title = $("#surfaceTitle");
+    var tag = $("#surfaceTag");
+    var desc = $("#surfaceDesc");
+    var checks = $("#surfaceChecks");
+    var layerNum = $("#surfaceMapLayer");
+    var target = $("#surfaceTarget");
+    if (code) code.textContent = (lang === "tr" ? "YÜZEY " : "LAYER ") + item.no + " / 06";
+    if (layerNum) layerNum.textContent = item.no;
+    if (title) title.textContent = L(item.title);
+    if (tag) tag.textContent = L(item.tag);
+    if (desc) desc.textContent = L(item.desc);
+    if (checks) {
+      checks.innerHTML = "";
+      item.points[lang].forEach(function (point) {
+        var li = document.createElement("li");
+        li.textContent = point;
+        checks.appendChild(li);
+      });
+    }
+    $$("[data-surface]", surfaceRoot).forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-surface") === currentSurface ? "true" : "false");
+    });
+    var activeMark = null;
+    $$("[data-surface-mark]", surfaceRoot).forEach(function (mark) {
+      var on = mark.getAttribute("data-surface-mark") === currentSurface;
+      mark.classList.toggle("is-active", on);
+      if (on) activeMark = mark;
+    });
+    if (target && activeMark) {
+      target.style.left = activeMark.style.getPropertyValue("--x");
+      target.style.top = activeMark.style.getPropertyValue("--y");
+    }
+  }
+
+  function initSurface() {
+    if (!surfaceRoot) return;
+    surfaceRoot.addEventListener("click", function (e) {
+      var btn = e.target.closest ? e.target.closest("[data-surface]") : null;
+      if (!btn) return;
+      var key = btn.getAttribute("data-surface");
+      if (key && SURFACE[key]) {
+        currentSurface = key;
+        renderSurface();
+      }
+    });
+    if ("IntersectionObserver" in window) {
+      var seam = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          surfaceRoot.classList.toggle("is-paused", !entry.isIntersecting);
+        });
+      }, { threshold: 0.01 });
+      seam.observe(surfaceRoot);
+    }
+    renderSurface();
+  }
+
+  /* =========================================================
+     FIELD KIT — FILTERS
+     ========================================================= */
+  function updateKitStatus() {
+    if (!kitGrid) return;
+    var visible = $$(".tool", kitGrid).filter(function (card) { return !card.hidden; }).length;
+    if (kitStatus) kitStatus.textContent = visible + " " + (lang === "tr" ? "araç" : (visible === 1 ? "tool" : "tools"));
+  }
+
+  function applyKitFilter(filter) {
+    currentKit = filter || "all";
+    if (kitGrid) {
+      $$(".tool", kitGrid).forEach(function (card) {
+        var show = currentKit === "all" || card.getAttribute("data-kit") === currentKit;
+        if (show) card.removeAttribute("hidden");
+        else card.setAttribute("hidden", "");
+      });
+    }
+    $$(".kit__filter").forEach(function (btn) {
+      var active = btn.getAttribute("data-kit-filter") === currentKit;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    updateKitStatus();
+  }
+
+  function initKit() {
+    if (!kitGrid) return;
+    var filters = $(".kit__filters");
+    if (filters) {
+      filters.addEventListener("click", function (e) {
+        var btn = e.target.closest ? e.target.closest("[data-kit-filter]") : null;
+        if (!btn) return;
+        applyKitFilter(btn.getAttribute("data-kit-filter"));
+      });
+    }
+    applyKitFilter("all");
+  }
+
+  /* =========================================================
+     LOCAL LEAK LINTER
+     ========================================================= */
+  function escapeHTML(s) {
+    return String(s).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
+  function formatNum(n) {
+    try { return new Intl.NumberFormat(lang === "tr" ? "tr-TR" : "en-US").format(n); }
+    catch (e) { return String(n); }
+  }
+
+  function maskFinding(rule, raw) {
+    var s = raw;
+    switch (rule.mask) {
+      case "private":
+        return "PRIVATE KEY ••••••";
+      case "assign":
+        var sep = s.search(/[=:]/);
+        if (sep !== -1) {
+          var key = s.slice(0, sep + 1).replace(/^[\s,;{(["']+/, "").trim();
+          return key + " ••••••";
+        }
+        return "••••••";
+      case "bearer":
+        return "Bearer ••••" + s.slice(-4);
+      case "jwt":
+        return s.slice(0, 12) + "…";
+      case "email":
+        var at = s.indexOf("@");
+        if (at > 0) return s.slice(0, Math.min(2, at)) + "…" + s.slice(at);
+        return "••••••";
+      case "ip":
+        return s.replace(/\.\d+$/, ".x");
+      case "iban":
+        return s.slice(0, 6) + "…" + s.slice(-4);
+      case "wallet":
+        return s.slice(0, 6) + "…" + s.slice(-4);
+      case "url":
+        return s.replace(/\/\/[^@/]+@/, "//[gizli]@").slice(0, 48) + (s.length > 48 ? "…" : "");
+      default:
+        return s.slice(0, 4) + "…" + s.slice(-4);
+    }
+  }
+
+  function scanText(input) {
+    var text = String(input || "");
+    var all = [];
+    LEAK_RULES.forEach(function (rule) {
+      var re = new RegExp(rule.re.source, rule.re.flags);
+      var m, guard = 0;
+      while ((m = re.exec(text)) !== null && guard < 200) {
+        guard++;
+        if (!m[0].length) { re.lastIndex++; continue; }
+        var start = m.index;
+        var raw = m[0];
+        /* The assignment rule consumes the delimiter before the key so it can
+           match after whitespace; keep that delimiter out of the highlight. */
+        if (rule.id === "secret-assign" && m[1]) {
+          var lead = raw.indexOf(m[1]);
+          if (lead > 0) {
+            start += lead;
+            raw = raw.slice(lead);
+          }
+        }
+        all.push({ rule: rule, start: start, end: start + raw.length, raw: raw });
+      }
+    });
+    all.sort(function (a, b) {
+      return (b.rule.weight - a.rule.weight) || (a.start - b.start) || ((b.end - b.start) - (a.end - a.start));
+    });
+    var chosen = [];
+    for (var i = 0; i < all.length && chosen.length < 80; i++) {
+      var f = all[i];
+      var overlaps = false;
+      for (var j = 0; j < chosen.length; j++) {
+        if (f.start < chosen[j].end && f.end > chosen[j].start) { overlaps = true; break; }
+      }
+      if (!overlaps) chosen.push(f);
+    }
+    chosen.sort(function (a, b) { return a.start - b.start; });
+
+    var byRule = {};
+    chosen.forEach(function (f) { byRule[f.rule.id] = (byRule[f.rule.id] || 0) + 1; });
+    var rawScore = 0;
+    Object.keys(byRule).forEach(function (id) {
+      var rule = LEAK_RULES.filter(function (r) { return r.id === id; })[0];
+      if (!rule) return;
+      rawScore += rule.weight * Math.min(2, 1 + 0.15 * (byRule[id] - 1));
+    });
+    var score = Math.round(Math.min(100, rawScore));
+    var counts = { critical: 0, high: 0, medium: 0, low: 0 };
+    chosen.forEach(function (f) { counts[f.rule.sev]++; });
+    var verdict = "clean";
+    if (score >= 80) verdict = "critical";
+    else if (score >= 55) verdict = "high";
+    else if (score >= 25) verdict = "mid";
+    else if (score > 0) verdict = "low";
+    return { text: text, findings: chosen, counts: counts, score: score, verdict: verdict };
+  }
+
+  function setLeakStatus(text, state) {
+    if (!leakStatus) return;
+    leakStatus.textContent = text || "";
+    if (state) leakStatus.setAttribute("data-state", state);
+    else leakStatus.removeAttribute("data-state");
+  }
+
+  function updateLeakCounter() {
+    if (!leakCharCount || !leakInput) return;
+    leakCharCount.textContent = formatNum(leakInput.value.length) + " / " + formatNum(60000);
+  }
+
+  function leakIdleHTML() {
+    var lk = DYN.leak;
+    return '<div class="leak-empty">' +
+      '<span class="leak-empty__glyph" aria-hidden="true"><svg viewBox="0 0 48 48" width="46" height="46" focusable="false"><path d="M24 4l16 6v12c0 10.5-6.8 18.1-16 22C14.8 40.1 8 32.5 8 22V10l16-6z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M16 24l5.5 5.5L32 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg></span>' +
+      '<h3>' + escapeHTML(L(lk.idleTitle)) + '</h3>' +
+      '<p>' + escapeHTML(L(lk.idleDesc)) + '</p>' +
+      '<ul class="leak-legend"><li>AWS</li><li>GITHUB</li><li>JWT</li><li>PRIVATE KEY</li><li>STRIPE</li><li>IBAN</li><li>E-MAIL</li><li>IP</li><li>WALLET</li></ul>' +
+      '</div>';
+  }
+
+  function renderLeakPreview(result) {
+    var limit = 4200;
+    var text = result.text;
+    var marks = result.findings;
+    var out = "";
+    var cursor = 0;
+    for (var i = 0; i < marks.length; i++) {
+      var f = marks[i];
+      if (f.start >= limit) break;
+      if (f.end > limit) continue;
+      out += escapeHTML(text.slice(cursor, f.start));
+      out += '<mark class="leak-mark leak-mark--' + f.rule.sev + '">[' + escapeHTML(L(f.rule.label)) + ']</mark>';
+      cursor = f.end;
+    }
+    out += escapeHTML(text.slice(cursor, limit));
+    if (text.length > limit) out += '\n… [' + escapeHTML(L(DYN.leak.truncated)) + ']';
+    return out;
+  }
+
+  function leakSummaryText(result) {
+    var lk = DYN.leak;
+    var lines = [];
+    lines.push("MRSTRANGER — " + (lang === "tr" ? "SIZINTI TARAMASI" : "LEAK SCAN"));
+    lines.push((lang === "tr" ? "Risk" : "Risk") + ": " + result.score + "/100 · " + L(lk.verdicts[result.verdict]));
+    var sevParts = [];
+    ["critical", "high", "medium", "low"].forEach(function (s) {
+      if (result.counts[s]) sevParts.push(L(lk.sev[s]) + ": " + result.counts[s]);
+    });
+    if (sevParts.length) lines.push(sevParts.join(" · "));
+    var summaryOrder = { critical: 0, high: 1, medium: 2, low: 3 };
+    result.findings.slice().sort(function (a, b) {
+      return (summaryOrder[a.rule.sev] - summaryOrder[b.rule.sev]) || (a.start - b.start);
+    }).slice(0, 20).forEach(function (f) {
+      lines.push("- [" + L(lk.sev[f.rule.sev]) + "] " + L(f.rule.label) + " — " + maskFinding(f.rule, f.raw));
+    });
+    lines.push("");
+    lines.push(lang === "tr" ? "Tarama cihazda yapıldı; metin paylaşılmadı." : "Scanned locally; the text was not shared.");
+    return lines.join("\n");
+  }
+
+  function renderLeak() {
+    if (!leakResult) return;
+    if (!leakState.scanned) {
+      leakResult.innerHTML = leakIdleHTML();
+      return;
+    }
+    var lk = DYN.leak;
+    var res = leakState;
+    var countsHTML = "";
+    ["critical", "high", "medium", "low"].forEach(function (sev) {
+      if (res.counts[sev] > 0) {
+        countsHTML += '<span class="leak-count leak-count--' + sev + '"><b>' + res.counts[sev] + '</b> ' + escapeHTML(L(lk.sev[sev])) + '</span>';
+      }
+    });
+    var html = '<div class="leak-out">' +
+      '<div class="leak-summary leak-summary--' + res.verdict + '">' +
+        '<div class="leak-summary__score"><span class="micro">' + escapeHTML(L(lk.risk)) + '</span>' +
+          '<div class="leak-summary__num"><b>' + res.score + '</b><span>/100</span></div></div>' +
+        '<div class="leak-summary__main"><span class="leak-verdict leak-verdict--' + res.verdict + '">' + escapeHTML(L(lk.verdicts[res.verdict])) + '</span>' +
+          '<div class="leak-meter" aria-hidden="true"><i style="width:' + res.score + '%"></i></div>' +
+          '<div class="leak-counts">' + countsHTML + '</div></div>' +
+      '</div>';
+
+    if (!res.findings.length) {
+      html += '<div class="leak-clean"><h3>' + escapeHTML(L(lk.cleanTitle)) + '</h3><p>' + escapeHTML(L(lk.cleanDesc)) + '</p></div>';
+      leakResult.innerHTML = html + '</div>';
+      return;
+    }
+
+    html += '<div class="leak-headrow"><span class="micro">' + escapeHTML(L(lk.findings)) + ' · ' + res.findings.length + '</span>' +
+      '<button class="leak-copy" type="button" data-leak-copy>' +
+      '<svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" focusable="false"><rect x="7" y="7" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 7V4H4v9h3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>' +
+      '<span>' + escapeHTML(L(lk.copySummary)) + '</span></button></div>';
+    html += '<ul class="leak-findings">';
+    var sevOrder = { critical: 0, high: 1, medium: 2, low: 3 };
+    res.findings.slice().sort(function (a, b) {
+      return (sevOrder[a.rule.sev] - sevOrder[b.rule.sev]) || (a.start - b.start);
+    }).forEach(function (f) {
+      html += '<li class="leak-finding leak-finding--' + f.rule.sev + '">' +
+        '<span class="leak-finding__sev">' + escapeHTML(L(lk.sev[f.rule.sev])) + '</span>' +
+        '<div class="leak-finding__body"><b>' + escapeHTML(L(f.rule.label)) + '</b>' +
+        '<code>' + escapeHTML(maskFinding(f.rule, f.raw)) + '</code>' +
+        '<p>' + escapeHTML(L(f.rule.hint)) + '</p></div></li>';
+    });
+    html += '</ul>';
+    html += '<div class="leak-headrow leak-headrow--preview"><span class="micro">' + escapeHTML(L(lk.preview)) + '</span></div>';
+    html += '<pre class="leak-preview">' + renderLeakPreview(res) + '</pre>';
+    html += '</div>';
+    leakResult.innerHTML = html;
+  }
+
+  function runLeakScan(silentStatus) {
+    if (!leakInput) return;
+    var text = leakInput.value;
+    if (!text.trim()) {
+      setLeakStatus(L(DYN.leak.emptyInput), "error");
+      try { leakInput.focus(); } catch (e) {}
+      return;
+    }
+    var res = scanText(text);
+    leakState.scanned = true;
+    leakState.findings = res.findings;
+    leakState.counts = res.counts;
+    leakState.score = res.score;
+    leakState.verdict = res.verdict;
+    leakState.text = res.text;
+    renderLeak();
+    if (!silentStatus) {
+      var count = res.findings.length;
+      var summary = count
+        ? (lang === "tr" ? count + " bulgu işaretlendi." : count + (count === 1 ? " finding flagged." : " findings flagged."))
+        : L(DYN.leak.noSensitive);
+      setLeakStatus(L(DYN.leak.scanDone) + " " + summary, "ok");
+    }
+  }
+
+  function initLeak() {
+    if (!leakInput) return;
+    leakInput.addEventListener("input", function () {
+      updateLeakCounter();
+      if (leakStatus && leakStatus.getAttribute("data-state") === "error") setLeakStatus("", "");
+    });
+    var scanBtn = $("#leakScan");
+    var sampleBtn = $("#leakSample");
+    var clearBtn = $("#leakClear");
+    if (scanBtn) scanBtn.addEventListener("click", function () { runLeakScan(false); });
+    if (sampleBtn) sampleBtn.addEventListener("click", function () {
+      leakInput.value = LEAK_SAMPLE[lang] || LEAK_SAMPLE.tr;
+      updateLeakCounter();
+      runLeakScan(true);
+      setLeakStatus(L(DYN.leak.sampleLoaded), "ok");
+      try { leakInput.focus({ preventScroll: true }); } catch (e) {}
+    });
+    if (clearBtn) clearBtn.addEventListener("click", function () {
+      leakInput.value = "";
+      updateLeakCounter();
+      leakState = { scanned: false, findings: [], counts: {}, score: 0, verdict: "clean", text: "" };
+      renderLeak();
+      setLeakStatus(L(DYN.leak.cleared), "");
+      try { leakInput.focus({ preventScroll: true }); } catch (e) {}
+    });
+    if (leakResult) leakResult.addEventListener("click", function (e) {
+      var copyBtn = e.target.closest ? e.target.closest("[data-leak-copy]") : null;
+      if (!copyBtn || !leakState.scanned) return;
+      copyText(leakSummaryText(leakState)).then(function (ok) {
+        showToast(ok ? L(DYN.leak.copied) : L(DYN.leak.copyFail));
+      });
+    });
+    updateLeakCounter();
+    renderLeak();
+  }
+
+  /* =========================================================
+     FIELD CONSOLE
+     ========================================================= */
+  function t(en, tr) { return lang === "en" ? en : tr; }
+
+  function consolePrint(text, cls) {
+    if (!consoleLog) return;
+    var line = document.createElement("div");
+    line.className = "console__line" + (cls ? " console__line--" + cls : "");
+    line.textContent = text;
+    consoleLog.appendChild(line);
+    while (consoleLog.children.length > 140) consoleLog.removeChild(consoleLog.firstChild);
+    consoleLog.scrollTop = consoleLog.scrollHeight;
+  }
+
+  function consolePrintCommand(text) {
+    if (!consoleLog) return;
+    var line = document.createElement("div");
+    line.className = "console__line console__line--cmd";
+    var p = document.createElement("span");
+    p.className = "console__line-prompt";
+    p.setAttribute("aria-hidden", "true");
+    p.textContent = "mrstranger@dossier:~$ ";
+    var c = document.createElement("span");
+    c.textContent = text;
+    line.appendChild(p);
+    line.appendChild(c);
+    consoleLog.appendChild(line);
+    while (consoleLog.children.length > 140) consoleLog.removeChild(consoleLog.firstChild);
+    consoleLog.scrollTop = consoleLog.scrollHeight;
+  }
+
+  function bootConsole(force) {
+    if (consoleBooted && !force) return;
+    consoleBooted = true;
+    if (force && consoleLog) consoleLog.innerHTML = "";
+    consolePrint("MRSTRANGER — " + t("FIELD CONSOLE", "SAHA KONSOLU") + " v2.0", "accent");
+    consolePrint(t("File 001 · local session · 0 network requests", "Dosya 001 · yerel oturum · 0 ağ isteği"), "muted");
+    consolePrint(t("Type help. Try open mirror, read 2, leak, trace, lang tr.", "help yaz. open ayna, read 2, leak, trace, lang en dene."), "muted");
+  }
+
+  function updateConsoleHint() {
+    if (!consoleHint) return;
+    consoleHint.textContent = t("Try: help · open mirror · read 2 · leak · lang tr", "Dene: help · open ayna · read 2 · leak · lang en");
+  }
+
+  function visibleConsoleTrigger() {
+    var triggers = $$("[data-open-console]");
+    for (var i = 0; i < triggers.length; i++) if (isUsable(triggers[i])) return triggers[i];
+    return menuTrigger;
+  }
+
+  function openConsole(opener) {
+    if (!consoleDialog || consoleDialog.open) return;
+    var op = opener || document.activeElement;
+    if (op && op.closest && (op.closest("#menuDialog") || op.closest("#paletteDialog"))) {
+      op = menuTrigger && isUsable(menuTrigger) ? menuTrigger : null;
+    }
+    if (!op || op === document.body || op === document.documentElement || !isUsable(op)) {
+      op = visibleConsoleTrigger();
+    }
+    consoleOpener = op;
+    if (menuDialog && menuDialog.open) {
+      skipMenuRestore = true;
+      closeDialogNow(menuDialog);
+    }
+    bootConsole(false);
+    consoleDialog.showModal();
+    syncDialogs();
+    updateConsoleHint();
+    consoleInput.focus();
+    consoleLog.scrollTop = consoleLog.scrollHeight;
+  }
+
+  function closeConsoleDelayed(ms) {
+    setTimeout(function () {
+      if (consoleDialog && consoleDialog.open) closeDialogNow(consoleDialog);
+    }, ms || 90);
+  }
+
+  function consoleNormalize(s) {
+    var out = String(s || "").trim().toLocaleLowerCase(lang === "tr" ? "tr-TR" : "en-US");
+    var map = { "ı": "i", "İ": "i", "ş": "s", "ğ": "g", "ü": "u", "ö": "o", "ç": "c", "â": "a", "î": "i", "û": "u" };
+    return out.replace(/[ıİşğüöçâîû]/g, function (ch) { return map[ch] || ch; });
+  }
+
+  var CONSOLE_SECTIONS = {
+    kimlik: "kimlik", identity: "kimlik", hakkimda: "kimlik", about: "kimlik",
+    yuzey: "yuzey", surface: "yuzey", harita: "yuzey", map: "yuzey", pano: "yuzey", panosu: "yuzey", deck: "yuzey",
+    yontem: "yontem", method: "yontem", hizmetler: "yontem", services: "yontem",
+    ayna: "ayna", mirror: "ayna", iz: "ayna", trace: "ayna",
+    sizinti: "sizinti", leak: "sizinti", tarama: "sizinti", scanner: "sizinti",
+    kayitlar: "kayitlar", notes: "kayitlar", notlar: "kayitlar",
+    sinyal: "sinyal", signal: "sinyal", iletisim: "sinyal", contact: "sinyal",
+    araclar: "araclar", kit: "araclar", arac: "araclar", toolbelt: "araclar"
+  };
+
+  var CONSOLE_COMMANDS = ["help", "yardim", "ls", "bolumler", "sections", "open", "git", "go", "read", "oku", "not", "leak", "tara", "tarama", "trace", "iz", "lang", "dil", "whoami", "kimsin", "status", "durum", "contact", "iletisim", "echo", "yaz", "date", "tarih", "history", "gecmis", "clear", "temizle", "banner", "sudo", "izin", "exit", "cikis", "quit"];
+
+  function consoleHelpText() {
+    if (lang === "en") {
+      return [
+        "COMMANDS",
+        "  help, yardim — this list",
+        "  ls, sections — list sections",
+        "  open <section> — go to a section (open mirror)",
+        "  read <number|id> — open a note (read 2)",
+        "  leak, tara — open the local leak scanner",
+        "  trace, iz — refresh the mirror trace",
+        "  lang en|tr — switch language",
+        "  whoami / status / date — small things",
+        "  echo <text> — repeat after me",
+        "  history / clear / banner / exit",
+        "",
+        "This is the page's own console. Nothing is scanned or sent."
+      ].join("\n");
+    }
+    return [
+      "KOMUTLAR",
+      "  help, yardim — bu liste",
+      "  ls, bolumler — bölümleri listele",
+      "  open <bolum> — bölüme git (open ayna)",
+      "  read <no|id> — kaydı aç (read 2)",
+      "  leak, tara — yerel sızıntı tarayıcıyı aç",
+      "  trace, iz — ayna izini yenile",
+      "  lang tr|en — dili değiştir",
+      "  whoami / status / date — küçük şeyler",
+      "  echo <metin> — dediğimi tekrar et",
+      "  history / clear / banner / exit",
+      "",
+      "Bu sayfanın kendi konsolu. Hiçbir şey taranmaz veya gönderilmez."
+    ].join("\n");
+  }
+
+  function runConsoleCommand(raw) {
+    var value = String(raw || "").trim();
+    if (!value) return;
+    var parts = value.split(/\s+/);
+    var cmd = consoleNormalize(parts[0]);
+    var rest = value.slice(parts[0].length).trim();
+    var argNorm = consoleNormalize(rest);
+    var notes = window.MR_NOTES || {};
+    var ids = Object.keys(notes);
+
+    if (cmd === "clear" || cmd === "temizle") {
+      bootConsole(true);
+      return;
+    }
+    consolePrintCommand(value);
+
+    try {
+      if (cmd === "help" || cmd === "yardim" || cmd === "?") {
+        consolePrint(consoleHelpText(), "out");
+        return;
+      }
+      if (cmd === "ls" || cmd === "bolumler" || cmd === "sections") {
+        var lines = SECTION_ITEMS.map(function (s) { return "  " + s.no + "  " + s.id + "  —  " + L(s.label); });
+        lines.push("      araclar — " + t("toolbelt", "araç kemeri"));
+        consolePrint(lines.join("\n"), "out");
+        return;
+      }
+      if (cmd === "open" || cmd === "git" || cmd === "go") {
+        var target = CONSOLE_SECTIONS[argNorm];
+        if (!target) {
+          if (argNorm === "araclar") target = "araclar";
+          else { consolePrint(t("Which section? Try: open mirror", "Hangi bölüm? Dene: open ayna"), "err"); return; }
+        }
+        if (target === "araclar") {
+          consolePrint("→ " + t("toolbelt", "araç kemeri"), "ok");
+          closeConsoleDelayed();
+          setTimeout(function () { goTo("araclar"); }, 160);
+          return;
+        }
+        var sec = SECTION_ITEMS.filter(function (s) { return s.id === target; })[0];
+        consolePrint("→ " + (sec ? L(sec.label) : target), "ok");
+        closeConsoleDelayed();
+        setTimeout(function () { goTo(target); }, 160);
+        return;
+      }
+      if (cmd === "read" || cmd === "oku" || cmd === "not") {
+        var noteId = null;
+        if (/^\d+$/.test(argNorm)) noteId = ids[parseInt(argNorm, 10) - 1] || null;
+        else if (notes[argNorm]) noteId = argNorm;
+        else {
+          var found = ids.filter(function (id) { return consoleNormalize(id) === argNorm || id.indexOf(argNorm) !== -1; });
+          if (found.length === 1) noteId = found[0];
+        }
+        if (!noteId) {
+          consolePrint(t("Note not found. Try: read 1", "Kayıt bulunamadı. Dene: read 1"), "err");
+          return;
+        }
+        var nd = notes[noteId][lang] || notes[noteId].tr;
+        consolePrint("→ " + nd.title, "ok");
+        var opener = consoleOpener;
+        setTimeout(function () { openReader(noteId, opener); }, 160);
+        return;
+      }
+      if (cmd === "leak" || cmd === "tara" || cmd === "tarama") {
+        consolePrint("→ " + t("local leak scanner", "yerel sızıntı tarayıcı"), "ok");
+        closeConsoleDelayed();
+        setTimeout(function () {
+          goTo("sizinti");
+          setTimeout(function () {
+            if (leakInput) {
+              try { leakInput.focus({ preventScroll: true }); } catch (e) { leakInput.focus(); }
+            }
+          }, 500);
+        }, 160);
+        return;
+      }
+      if (cmd === "trace" || cmd === "iz") {
+        consolePrint("→ " + t("refreshing trace", "iz yenileniyor"), "ok");
+        closeConsoleDelayed();
+        setTimeout(function () {
+          refreshTrace();
+          goTo("ayna");
+          announce(t("Trace refreshed.", "İz yenilendi."));
+        }, 160);
+        return;
+      }
+      if (cmd === "lang" || cmd === "dil") {
+        if (argNorm === "en" || argNorm === "english" || argNorm === "ingilizce") {
+          applyLang("en");
+          consolePrint("Language: English.", "ok");
+        } else if (argNorm === "tr" || argNorm === "turkish" || argNorm === "turkce") {
+          applyLang("tr");
+          consolePrint("Dil: Türkçe.", "ok");
+        } else {
+          consolePrint(t("Usage: lang en | lang tr", "Kullanım: lang tr | lang en"), "err");
+        }
+        consoleInput.focus();
+        return;
+      }
+      if (cmd === "whoami" || cmd === "kimsin") {
+        consolePrint(t("mrstranger — independent security researcher.\nDoesn’t touch without permission.", "mrstranger — bağımsız güvenlik araştırmacısı.\nİzin olmadan dokunmaz."), "out");
+        return;
+      }
+      if (cmd === "status" || cmd === "durum") {
+        var stamp = traceState.id || "—";
+        consolePrint(t("file: 001 · lang: ", "dosya: 001 · dil: ") + lang + " · " + t("trace: ", "iz: ") + stamp + " · " + t("network requests: 0", "ağ isteği: 0"), "out");
+        return;
+      }
+      if (cmd === "contact" || cmd === "iletisim") {
+        copyText(SITE.email).then(function (ok) {
+          consolePrint(ok ? t("E-mail copied: ", "E-posta kopyalandı: ") + SITE.email : L(DYN.toast.emailFail), ok ? "ok" : "err");
+          if (ok) showToast(L(DYN.toast.emailCopied));
+        });
+        return;
+      }
+      if (cmd === "echo" || cmd === "yaz") {
+        consolePrint(rest, "out");
+        return;
+      }
+      if (cmd === "date" || cmd === "tarih") {
+        var now = new Date();
+        try {
+          consolePrint(new Intl.DateTimeFormat(lang === "tr" ? "tr-TR" : "en-GB", { dateStyle: "full", timeStyle: "medium" }).format(now), "out");
+        } catch (e) { consolePrint(now.toString(), "out"); }
+        return;
+      }
+      if (cmd === "history" || cmd === "gecmis") {
+        if (!consoleHistory.length) { consolePrint(t("No history yet.", "Henüz geçmiş yok."), "muted"); return; }
+        consolePrint(consoleHistory.slice(-20).map(function (h, i) { return "  " + (consoleHistory.length - Math.min(20, consoleHistory.length) + i + 1) + "  " + h; }).join("\n"), "out");
+        return;
+      }
+      if (cmd === "banner") {
+        consolePrint("MRSTRANGER\nDOSYA 001 — " + t("FIELD CONSOLE", "SAHA KONSOLU") + "\n" + t("every trace is a question.", "her iz bir sorudur."), "accent");
+        return;
+      }
+      if (cmd === "sudo") {
+        consolePrint(t("No root here. Just curiosity.", "Burada root yok. Sadece merak var."), "out");
+        return;
+      }
+      if (cmd === "izin") {
+        consolePrint(t("I don’t touch without permission. Scope is in writing.", "İzin olmadan dokunmam. Kapsam yazılıdır."), "out");
+        return;
+      }
+      if (cmd === "exit" || cmd === "cikis" || cmd === "quit") {
+        consolePrint(t("Closing channel.", "Kanal kapanıyor."), "muted");
+        closeConsoleDelayed();
+        return;
+      }
+      consolePrint(t("Unknown command: ", "Bilinmeyen komut: ") + parts[0] + " — " + t("type help.", "help yaz."), "err");
+    } catch (err) {
+      consolePrint(t("Something went wrong. Type help.", "Bir şey ters gitti. help yaz."), "err");
+    } finally {
+      consoleLog.scrollTop = consoleLog.scrollHeight;
+    }
+  }
+
+  function consoleComplete() {
+    var value = consoleInput.value;
+    var parts = value.split(/\s+/);
+    var first = consoleNormalize(parts[0] || "");
+    var candidates = [];
+    if (parts.length === 1 || (parts.length === 2 && parts[1] === "")) {
+      candidates = CONSOLE_COMMANDS.filter(function (c) { return c.indexOf(first) === 0 && c !== first; });
+      if (candidates.length === 1) {
+        consoleInput.value = candidates[0] + " ";
+      } else if (candidates.length > 1) {
+        consolePrint("  " + candidates.join("  "), "muted");
+      }
+      return;
+    }
+    if (parts.length === 2 && ["open", "git", "go"].indexOf(first) !== -1) {
+      var keys = Object.keys(CONSOLE_SECTIONS).filter(function (k) { return k.indexOf(consoleNormalize(parts[1])) === 0; });
+      if (keys.length === 1) consoleInput.value = parts[0] + " " + keys[0];
+      else if (keys.length > 1) consolePrint("  " + keys.join("  "), "muted");
+      return;
+    }
+    if (parts.length === 2 && ["read", "oku", "not"].indexOf(first) !== -1) {
+      var ids = noteIds();
+      if (/^\d*$/.test(parts[1])) {
+        var nums = ids.map(function (_, i) { return String(i + 1); }).filter(function (n) { return n.indexOf(parts[1]) === 0; });
+        if (nums.length === 1) consoleInput.value = parts[0] + " " + nums[0];
+        else if (nums.length > 1) consolePrint("  " + nums.join("  "), "muted");
+        return;
+      }
+      var found = ids.filter(function (id) { return id.indexOf(consoleNormalize(parts[1])) === 0; });
+      if (found.length === 1) consoleInput.value = parts[0] + " " + found[0];
+      else if (found.length > 1) consolePrint("  " + found.join("  "), "muted");
+      return;
+    }
+  }
+
+  function initConsole() {
+    if (!consoleDialog) return;
+    document.addEventListener("click", function (e) {
+      var trigger = e.target.closest ? e.target.closest("[data-open-console]") : null;
+      if (!trigger) return;
+      e.preventDefault();
+      openConsole(trigger);
+    });
+    consoleDialog.addEventListener("close", function () {
+      syncDialogs();
+      if (skipConsoleRestore) {
+        skipConsoleRestore = false;
+      } else {
+        restoreFocus(consoleOpener);
+      }
+    });
+    consoleInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        var value = consoleInput.value.trim();
+        consoleInput.value = "";
+        consoleHistoryIndex = -1;
+        if (!value) return;
+        if (value !== "clear" && value !== "temizle") {
+          consoleHistory.push(value);
+          if (consoleHistory.length > 60) consoleHistory.shift();
+        }
+        runConsoleCommand(value);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (!consoleHistory.length) return;
+        if (consoleHistoryIndex === -1) consoleHistoryIndex = consoleHistory.length;
+        consoleHistoryIndex = Math.max(0, consoleHistoryIndex - 1);
+        consoleInput.value = consoleHistory[consoleHistoryIndex] || "";
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (consoleHistoryIndex === -1) return;
+        consoleHistoryIndex = Math.min(consoleHistory.length, consoleHistoryIndex + 1);
+        if (consoleHistoryIndex >= consoleHistory.length) {
+          consoleHistoryIndex = -1;
+          consoleInput.value = "";
+        } else {
+          consoleInput.value = consoleHistory[consoleHistoryIndex] || "";
+        }
+      } else if (e.key === "Tab") {
+        e.preventDefault();
+        consoleComplete();
+      }
+    });
+    updateConsoleHint();
+  }
+
+  /* =========================================================
      NOTE READER
      ========================================================= */
-  function renderNote(id) {
+  function noteIds() {
+    return Object.keys(window.MR_NOTES || {});
+  }
+
+  function updateReaderProgress() {
+    if (!readerScroll) return;
+    var max = readerScroll.scrollHeight - readerScroll.clientHeight;
+    var p = max > 8 ? Math.min(1, Math.max(0, readerScroll.scrollTop / max)) : 1;
+    if (readerProgress) readerProgress.style.width = (p * 100).toFixed(1) + "%";
+    if (readerProgressWrap) readerProgressWrap.setAttribute("aria-valuenow", String(Math.round(p * 100)));
+  }
+
+  function setReaderHash(id) {
+    try { history.replaceState(null, "", location.pathname + location.search + "#not-" + id); } catch (e) {}
+  }
+
+  function renderNote(id, keepScroll) {
     var notes = window.MR_NOTES || {};
     var item = notes[id];
     if (!item) return;
@@ -885,33 +1941,95 @@
     if (readerDek) readerDek.textContent = d.dek;
     if (readerRead) readerRead.textContent = d.read;
     if (readerBody) readerBody.innerHTML = d.body.join("");
+
+    var pos = ids.indexOf(id);
+    var prevId = pos > 0 ? ids[pos - 1] : null;
+    var nextId = pos < ids.length - 1 ? ids[pos + 1] : null;
+    function setPager(btn, titleEl, noteId) {
+      if (!btn) return;
+      if (!noteId) {
+        btn.hidden = true;
+        btn.disabled = true;
+        if (titleEl) titleEl.textContent = "";
+        return;
+      }
+      btn.hidden = false;
+      btn.disabled = false;
+      var nd = notes[noteId][lang] || notes[noteId].tr;
+      if (titleEl) titleEl.textContent = nd.title;
+    }
+    setPager(readerPrev, readerPrevTitle, prevId);
+    setPager(readerNext, readerNextTitle, nextId);
+
+    if (readerScroll && !keepScroll) readerScroll.scrollTop = 0;
+    setReaderHash(id);
+    requestAnimationFrame(updateReaderProgress);
   }
 
-  function openReader(id, opener) {
+  function openReader(id, opener, opts) {
     var notes = window.MR_NOTES || {};
     if (!notes[id]) return;
+    opts = opts || {};
     if (paletteDialog && paletteDialog.open) {
       skipPaletteRestore = true;
       closeDialogNow(paletteDialog);
     }
-    readerOpener = opener || document.activeElement;
+    if (consoleDialog && consoleDialog.open) {
+      skipConsoleRestore = true;
+      closeDialogNow(consoleDialog);
+    }
+    var wasOpen = readerDialog.open;
+    if (!wasOpen) {
+      if (!opts.fromHash) {
+        var h = location.hash && location.hash.indexOf("#not-") !== 0 ? location.hash : "";
+        hashBeforeReader = h;
+      }
+      readerOpener = opener || document.querySelector('[data-note="' + id + '"]') || null;
+    }
     currentNote = id;
     renderNote(id);
-    if (!readerDialog.open) {
+    if (!wasOpen) {
       readerDialog.showModal();
       syncDialogs();
+      var closeBtn = $(".reader__top [data-close-dialog]", readerDialog);
+      if (closeBtn) closeBtn.focus();
     }
-    var closeBtn = $(".reader__top [data-close-dialog]", readerDialog);
-    if (closeBtn) closeBtn.focus();
+  }
+
+  function stepReader(direction) {
+    var ids = noteIds();
+    var pos = ids.indexOf(currentNote);
+    var next = ids[pos + direction];
+    if (next) openReader(next, readerOpener);
   }
 
   function initReader() {
     if (!readerDialog) return;
     readerDialog.addEventListener("close", function () {
       syncDialogs();
+      if (hashBeforeReader !== null) {
+        try { history.replaceState(null, "", location.pathname + location.search + (hashBeforeReader || "")); } catch (e) {}
+        hashBeforeReader = "";
+      }
       currentNote = null;
       restoreFocus(readerOpener);
     });
+    if (readerScroll) {
+      readerScroll.addEventListener("scroll", function () {
+        window.requestAnimationFrame(updateReaderProgress);
+      }, { passive: true });
+    }
+    if (readerPrev) readerPrev.addEventListener("click", function () { stepReader(-1); });
+    if (readerNext) readerNext.addEventListener("click", function () { stepReader(1); });
+    if (readerCopy) {
+      readerCopy.addEventListener("click", function () {
+        if (!currentNote) return;
+        var url = location.origin + location.pathname + "#not-" + currentNote;
+        copyText(url).then(function (ok) {
+          showToast(ok ? L(DYN.toast.linkCopied) : L(DYN.toast.linkFail));
+        });
+      });
+    }
     document.addEventListener("click", function (e) {
       var btn = e.target.closest ? e.target.closest("[data-note]") : null;
       if (!btn) return;
@@ -988,10 +2106,12 @@
      ========================================================= */
   var SECTION_ITEMS = [
     { id: "kimlik", no: "01", label: { tr: "Kimlik", en: "Identity" }, keywords: "kimlik identity hakkinda about dosya file ben kimim who" },
-    { id: "yontem", no: "02", label: { tr: "Yöntem", en: "Method" }, keywords: "yontem method hizmetler services nasil calisirim approach surec process" },
-    { id: "ayna", no: "03", label: { tr: "Ayna", en: "Mirror" }, keywords: "ayna mirror iz trace telemetry veri data tarayici browser gizlilik privacy" },
-    { id: "kayitlar", no: "04", label: { tr: "Kayıtlar", en: "Notes" }, keywords: "kayitlar notes blog yazilar writing saha field notlar" },
-    { id: "sinyal", no: "05", label: { tr: "Sinyal", en: "Signal" }, keywords: "sinyal signal iletisim contact email eposta mesaj message kanal channel" }
+    { id: "yuzey", no: "02", label: { tr: "Yüzey", en: "Surface" }, keywords: "yuzey surface saldiri attack yuzeyi harita map dns edge api cloud osint pano panosu deck hud" },
+    { id: "yontem", no: "03", label: { tr: "Yöntem", en: "Method" }, keywords: "yontem method hizmetler services nasil calisirim approach surec process arac kit toolbelt" },
+    { id: "ayna", no: "04", label: { tr: "Ayna", en: "Mirror" }, keywords: "ayna mirror iz trace telemetry veri data tarayici browser gizlilik privacy" },
+    { id: "sizinti", no: "05", label: { tr: "Sızıntı", en: "Leak" }, keywords: "sizinti leak sizinti tarayici scanner tarama scan lab gizli secret token" },
+    { id: "kayitlar", no: "06", label: { tr: "Kayıtlar", en: "Notes" }, keywords: "kayitlar notes blog yazilar writing saha field notlar" },
+    { id: "sinyal", no: "07", label: { tr: "Sinyal", en: "Signal" }, keywords: "sinyal signal iletisim contact email eposta mesaj message kanal channel sss faq" }
   ];
 
   function commandFor(query) {
@@ -1044,12 +2164,22 @@
       haystack: L(acts.trace) + " iz trace yenile refresh ayna mirror"
     });
     items.push({
-      type: "action", id: "action-email", no: "A3", group: "action",
+      type: "action", id: "action-leak", no: "A3", group: "action",
+      label: L(acts.leak), kind: L(DYN.palette.kinds.run),
+      haystack: L(acts.leak) + " sizinti leak tarayici scanner tarama scan lab"
+    });
+    items.push({
+      type: "action", id: "action-console", no: "A4", group: "action",
+      label: L(acts.console), kind: L(DYN.palette.kinds.run),
+      haystack: L(acts.console) + " konsol console terminal saha field komut"
+    });
+    items.push({
+      type: "action", id: "action-email", no: "A5", group: "action",
       label: L(acts.email), kind: L(DYN.palette.kinds.run),
       haystack: L(acts.email) + " eposta email adres address kopyala copy iletisim contact"
     });
     items.push({
-      type: "action", id: "action-top", no: "A4", group: "action",
+      type: "action", id: "action-top", no: "A6", group: "action",
       label: L(acts.top), kind: L(DYN.palette.kinds.run),
       haystack: L(acts.top) + " basa don top yukari up"
     });
@@ -1181,6 +2311,19 @@
         copyText(SITE.email).then(function (ok) {
           showToast(ok ? L(DYN.toast.emailCopied) : L(DYN.toast.emailFail));
         });
+      } else if (item.id === "action-leak") {
+        closeDialogNow(paletteDialog);
+        setTimeout(function () {
+          goTo("sizinti");
+          if (leakInput) setTimeout(function () {
+            try { leakInput.focus({ preventScroll: true }); } catch (e) { leakInput.focus(); }
+          }, 450);
+        }, 40);
+      } else if (item.id === "action-console") {
+        skipPaletteRestore = true;
+        var openerForConsole = paletteOpener;
+        closeDialogNow(paletteDialog);
+        setTimeout(function () { openConsole(openerForConsole); }, 30);
       } else if (item.id === "action-top") {
         closeDialogNow(paletteDialog);
         setTimeout(scrollTop, 30);
@@ -1363,6 +2506,11 @@
     var lines = [];
     lines.push((lang === "tr" ? "Kimden: " : "From: ") + (data.name || unset));
     lines.push((lang === "tr" ? "Dönüş: " : "Reply to: ") + (data.reply || unset));
+    var topics = $$('input[name="topic"]:checked').map(function (cb) {
+      var pair = DYN.form.topics[cb.value];
+      return pair ? L(pair) : "";
+    }).filter(Boolean);
+    if (topics.length) lines.push(L(DYN.form.topicLine) + ": " + topics.join(", "));
     lines.push("");
     lines.push(data.body);
     lines.push("");
@@ -1497,6 +2645,10 @@
     initRedactions();
     initAccordion();
     initMirror();
+    initSurface();
+    initKit();
+    initLeak();
+    initConsole();
     initReader();
     initMenu();
     initPalette();
@@ -1510,6 +2662,19 @@
     /* Backdrop click closes; Esc is native. */
     syncDialogs();
 
+    /* Shareable note links: /#not-<id> opens the reader. */
+    function openNoteFromHash(delay) {
+      try {
+        var m = /^#not-(.+)$/.exec(location.hash || "");
+        if (!m) return;
+        var linkedNote = decodeURIComponent(m[1]);
+        if (window.MR_NOTES && window.MR_NOTES[linkedNote]) {
+          setTimeout(function () { openReader(linkedNote, null, { fromHash: true }); }, delay || 30);
+        }
+      } catch (e) {}
+    }
+    openNoteFromHash(120);
+    window.addEventListener("hashchange", function () { openNoteFromHash(30); });
   }
 
   if (document.readyState === "loading") {

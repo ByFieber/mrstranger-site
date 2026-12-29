@@ -1,4 +1,5 @@
 /* MRSTRANGER — mrstranger.site */
+/* SÜRÜM 2.0 — SAHA DOSYASI / ARALIK 2026 */
 
 Yazan: MrStranger
 Bağımsız güvenlik araştırmacısı
@@ -8,6 +9,8 @@ TASARIM / YAPIM
 Elle yazıldı. Framework yok, derleme adımı yok.
 HTML + CSS + vanilla JavaScript.
 Çerez yok. Analitik yok. Üçüncü taraf isteği yok.
+Saha Panosu, Ayna, Sızıntı kural motoru ve Saha Konsolu cihazda çalışır;
+girilen metin hiçbir yere gönderilmez ve kaydedilmez.
 
 TİPOGRAFİ
 Archivo (Omnibus-Type) — SIL Open Font License 1.1
@@ -21,7 +24,23 @@ Fortepan 75919 — Bağışçı: Péchy László. Kamu malı.
 https://commons.wikimedia.org/wiki/File:Man,_hat,_moustache,_portrait_Fortepan_75919.jpg
 Portre, arşiv estetiği için JPEG'den yüksek kontrastlı noktalama (dither) ile yeniden üretildi.
 
+ARŞİV KARELERİ
+NASA/JPL-Caltech — "Mission Control, 1964", PIA21120.
+https://photojournal.jpl.nasa.gov/catalog/PIA21120
+NASA/JSC — "View of Mission Control during Apollo 9 earth orbital mission", S69-26301.
+https://images.nasa.gov/details/S69-26301
+NASA/JPL-Caltech — "Goldstone Tracking the Echo Satelloon", PIA21114.
+https://photojournal.jpl.nasa.gov/catalog/PIA21114
+Kareler, siyah-beyaz noktalama (dither) ve kâğıt çerçevesiyle yeniden üretildi.
+
+DÜNYA HARİTASI
+Natural Earth 1:110m ülke sınırlarından (kamu malı) noktalı matrise dönüştürüldü.
+https://www.naturalearthdata.com/
+https://github.com/nvkelso/natural-earth-vector
+
 İZ
 GitHub Pages üzerinde yayınlanır. Sunucu tarafı kod yok.
+Yalnızca dil tercihi cihazda (localStorage) tutulur.
+Harita ve grafikler temsilîdir; gerçek bir hedefin taranması değildir.
 
 Bir iz bıraktıysan, buradaydın. Teşekkürler.
